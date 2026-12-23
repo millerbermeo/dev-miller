@@ -44,7 +44,6 @@ export const projects: Project[] = [
   {
     label: "SaaS · Delivery multi-tenant",
     featured: true,
-    hidden: true,
     title: "Plataforma SaaS de Domicilios con WhatsApp API + IA",
     problem:
       "Empresas de delivery gestionando pedidos manualmente, sin comunicación en tiempo real con domiciliarios ni seguimiento de ubicación.",
@@ -63,7 +62,6 @@ export const projects: Project[] = [
   {
     label: "Mobile · App de domicilios",
     featured: true,
-    hidden: true,
     title: "App Móvil de Domicilios — Android en producción",
     problem:
       "Clientes y domiciliarios sin una app nativa para pedir, recibir y seguir domicilios en tiempo real desde el teléfono.",
