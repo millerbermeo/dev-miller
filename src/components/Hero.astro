@@ -2,23 +2,32 @@
 import { Image } from "astro:assets";
 import Button from "./ui/Button.astro";
 import Icon from "./ui/Icon.astro";
+import Flow from "./ui/Flow.astro";
+import Stage from "./ui/Stage.astro";
 import miller from "../assets/miller.jpeg";
-import NodeIcon from "./icons/NodeIcon.astro";
-import ReactIcon from "./icons/ReactIcon.astro";
-import PythonIcon from "./icons/PythonIcon.astro";
-import DockerIcon from "./icons/DockerIcon.astro";
+import { mailto, profile } from "../data/profile";
+import { projectPath, visibleProjects } from "../data/projects";
+import { lowerFirst } from "../lib/text";
+
+/**
+ * Cada verbo del titular se demuestra con un proyecto. Si alguno se oculta en
+ * los datos, su pestaña desaparece sola.
+ */
+const demos = [
+  { id: "vender", tab: "Vender", slug: "orderclic", shot: 0 },
+  { id: "cobrar", tab: "Cobrar", slug: "ventas-creditos-motos", shot: 1 },
+  { id: "entregar", tab: "Entregar", slug: "domik", shot: 0, phoneFrom: "domik-android" },
+].flatMap((demo) => {
+  const project = visibleProjects.find((p) => p.slug === demo.slug);
+  if (!project) return [];
+  const phone = visibleProjects.find((p) => p.slug === demo.phoneFrom)?.shots[0];
+  return [{ ...demo, project, phone }];
+});
 
 const socials = [
-  { label: "GitHub", href: "https://github.com/millerbermeo", icon: "github" as const },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/miller-rivera/", icon: "linkedin" as const },
-];
-
-// Insignia flotante del retrato: stack con el que trabajo a diario.
-const coreStack = [
-  { name: "Node.js", Icon: NodeIcon },
-  { name: "React", Icon: ReactIcon },
-  { name: "Python", Icon: PythonIcon },
-  { name: "Docker", Icon: DockerIcon },
+  { label: "GitHub", href: profile.github, icon: "github" as const, external: true },
+  { label: "LinkedIn", href: profile.linkedin, icon: "linkedin" as const, external: true },
+  { label: "Correo", href: mailto("Hola, Miller"), icon: "mail" as const, external: false },
 ];
 ---
 
@@ -26,144 +35,135 @@ const coreStack = [
   id="home"
   aria-labelledby="hero-title"
   data-parallax-exit
-  class="relative isolate overflow-hidden pt-[calc(var(--header-h)+3rem)] pb-16 sm:pt-[calc(var(--header-h)+5rem)] sm:pb-24 lg:min-h-[min(100svh,58rem)] lg:pb-28"
+  class="hero relative isolate overflow-hidden pt-[calc(var(--header-h)+2rem)] pb-12 sm:pt-[calc(var(--header-h)+3.5rem)] sm:pb-16 lg:pb-20"
 >
-  <!--
-    Capas de profundidad (parallax). Velocidad > 0 = más lejos (más lenta).
-    Fondo: luz ambiental (0.45) → retícula de puntos (0.25) → contenido.
-  -->
+  <!-- Luz ambiental: la capa más lejana (parallax más lento) -->
   <div
-    data-parallax="0.45"
-    data-parallax-max="220"
+    data-parallax="0.4"
+    data-parallax-max="200"
     class="hero-glow pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[48rem]"
     aria-hidden="true"
-  ></div>
-  <div
-    data-parallax="0.25"
-    data-parallax-max="160"
-    class="hero-grid pointer-events-none absolute inset-x-0 -top-40 -z-10 h-[calc(100%+20rem)]"
-    aria-hidden="true"
-  ></div>
+  >
+  </div>
 
-  <div class="shell grid items-center gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-16">
-    <div class="hero-copy" data-parallax="0.16" data-parallax-max="140">
-      <!-- Avatar compacto en móvil/tablet -->
-      <div data-reveal class="mb-6 lg:hidden">
+  <div class="shell grid items-center gap-10 sm:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-14">
+    <div class="hero-copy" data-parallax="0.1" data-parallax-max="80">
+      <div class="flex items-center gap-3.5">
         <Image
           src={miller}
           alt=""
-          width={144}
-          height={144}
-          densities={[1, 2]}
+          width={56}
+          height={56}
+          densities={[1, 2, 3]}
           loading="eager"
-          class="size-18 rounded-full object-cover shadow-card"
+          class="size-14 shrink-0 rounded-full object-cover"
         />
+        <p class="text-footnote leading-snug text-muted">
+          <span class="block font-semibold text-success">Abierto a puestos fullstack y backend</span>
+          {profile.location} ({profile.timezone})
+        </p>
       </div>
 
-      <p data-reveal style="--reveal-i:1" class="mb-6">
-        <span class="inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1.5 text-footnote font-medium text-success">
-          <span class="relative flex size-2" aria-hidden="true">
-            <span class="absolute inline-flex size-full rounded-full bg-success opacity-60 motion-safe:animate-ping-soft"></span>
-            <span class="relative inline-flex size-2 rounded-full bg-success"></span>
-          </span>
-          Disponible para nuevos retos
+      <h1 id="hero-title" class="mt-6">
+        <span class="block text-headline text-muted">
+          <span class="text-fg">{profile.name}</span>, desarrollador fullstack
         </span>
-      </p>
-
-      <h1 id="hero-title" data-reveal style="--reveal-i:2" class="text-display text-fg">
-        <span class="block">Miller Rivera</span>
-        <span class="text-gradient block pb-[0.06em]">Desarrollador Fullstack&nbsp;&amp;&nbsp;IA</span>
+        {/* El espacio evita que buscadores y lectores peguen las dos líneas. */}
+        {" "}
+        <span class="mt-2 block text-display text-fg">
+          Construyo el software con el que los negocios{" "}
+          <span class="verb" data-verb="vender">venden</span>,{" "}
+          <span class="verb" data-verb="cobrar">cobran</span> y{" "}
+          <span class="verb" data-verb="entregar">entregan</span>.
+        </span>
       </h1>
 
-      <p data-reveal style="--reveal-i:3" class="mt-6 max-w-[38ch] text-lead font-medium text-fg/85">
-        Backend · Automatización · Sistemas que escalan en producción
+      <p class="mt-5 max-w-[52ch] text-base text-muted sm:text-headline sm:font-normal">
+        4 años de experiencia, 3 con sistemas en producción. TypeScript, NestJS, React,
+        React Native y PostgreSQL, con IA donde ahorra trabajo.
       </p>
 
-      <p data-reveal style="--reveal-i:4" class="mt-4 max-w-[60ch] text-callout text-muted sm:text-base">
-        Construyo plataformas SaaS, sistemas POS y automatizaciones con IA que
-        resuelven problemas reales de negocio.{" "}
-        <span class="font-medium text-fg">18+ proyectos entregados · 4 años construyendo, 3 en producción.</span>
-      </p>
-
-      <div data-reveal style="--reveal-i:5" class="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button href="#projects" size="lg">
           Ver proyectos
           <Icon name="arrow-right" class="size-4 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
         </Button>
-        <Button href="/cvmillerrivera.pdf" variant="secondary" size="lg" external>
+        <Button href={profile.cv} variant="secondary" size="lg" external>
           <Icon name="download" class="size-4" />
           Descargar CV
         </Button>
       </div>
 
-      <ul data-reveal style="--reveal-i:6" class="mt-8 flex flex-wrap items-center gap-1 -ml-3" aria-label="Redes y contacto">
+      <ul class="mt-5 -ml-3 flex flex-wrap items-center gap-1" aria-label="Redes y contacto">
         {
           socials.map((s) => (
             <li>
-              <Button href={s.href} variant="ghost" size="sm" external class="text-muted hover:text-fg">
+              <Button href={s.href} variant="ghost" size="sm" external={s.external} class="text-muted hover:text-fg">
                 <Icon name={s.icon} class="size-4" />
                 {s.label}
               </Button>
             </li>
           ))
         }
-        <li>
-          <Button href="mailto:devmiller25@gmail.com" variant="ghost" size="sm" class="text-muted hover:text-fg">
-            <Icon name="mail" class="size-4" />
-            <span class="hidden sm:inline">devmiller25@gmail.com</span>
-            <span class="sm:hidden">Email</span>
-          </Button>
-        </li>
       </ul>
     </div>
 
-    <!-- Retrato grande en escritorio -->
-    <div data-reveal style="--reveal-i:3" class="relative hidden lg:block">
-      <!-- Capa frontal: el retrato sube algo más rápido que la página -->
-      <figure
-        data-parallax="-0.07"
-        data-parallax-max="48"
-        class="portrait relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-panel bg-surface-2 shadow-card">
-        <Image
-          src={miller}
-          alt="Retrato de Miller Rivera"
-          widths={[384, 640, 900]}
-          sizes="(min-width: 1024px) 24rem, 0px"
-          loading="eager"
-          fetchpriority="high"
-          data-parallax="0.1"
-          data-parallax-max="30"
-          class="portrait-img size-full object-cover"
-        />
-        <figcaption class="material absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
-          <span>
-            <span class="block text-footnote font-semibold text-fg">Miller Rivera</span>
-            <span class="block text-caption text-muted">Fullstack · Backend · IA</span>
-          </span>
-          <span class="text-caption font-medium text-muted">Colombia</span>
-        </figcaption>
-      </figure>
+    <!-- Demostración: una pestaña por verbo del titular -->
+    <div class="hero-demo" data-demo>
+      <div class="demo-tabs" role="tablist" aria-label="Qué resuelve el software que construyo">
+        {
+          demos.map((d, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${d.id}`}
+              aria-controls={`panel-${d.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              data-demo-tab={d.id}
+              class="demo-tab"
+            >
+              {d.tab}
+            </button>
+          ))
+        }
+      </div>
 
-      <!-- Insignia flotante: la capa más cercana (parallax más rápido), da profundidad -->
-      <div
-        data-parallax="-0.16"
-        data-parallax-max="90"
-        class="hero-badge material absolute -left-12 top-12 rounded-2xl px-4 py-3 shadow-float"
-      >
-        <p class="text-caption font-medium text-muted">Stack principal</p>
-        <ul class="mt-2 flex items-center gap-2" aria-label="Stack principal">
-          {
-            coreStack.map(({ name, Icon: Logo }) => (
-              <li
-                class="flex size-9 items-center justify-center rounded-xl bg-fg/[.06] p-2 [&_svg]:size-full"
-                title={name}
-              >
-                <Logo />
-                <span class="sr-only">{name}</span>
-              </li>
-            ))
-          }
-        </ul>
+      <div class="demo-panels">
+        {
+          demos.map((d, i) => (
+            <div
+              role="tabpanel"
+              id={`panel-${d.id}`}
+              aria-labelledby={`tab-${d.id}`}
+              data-active={i === 0 ? "" : undefined}
+              class="demo-panel"
+            >
+              <Stage
+                project={d.project}
+                shot={d.shot}
+                phone={d.phone}
+                sizes="(min-width: 80rem) 820px, (min-width: 64rem) 66vw, 130vw"
+                priority={i === 0}
+                class="aspect-[4/3] sm:aspect-[16/9.6]"
+              />
+              <div class="mt-5">
+                <p class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-callout">
+                  <span>
+                    <strong class="font-semibold text-fg">{d.project.name}</strong>
+                    <span class="text-muted">, {lowerFirst(d.project.label)}</span>
+                  </span>
+                  <a href={projectPath(d.project)} class="link font-medium">
+                    Ver el caso<span class="sr-only"> de {d.project.name}</span>
+                  </a>
+                </p>
+                {d.project.flow && (
+                  <Flow steps={d.project.flow} label={`Recorrido de ${d.project.name}`} class="mt-4" />
+                )}
+              </div>
+            </div>
+          ))
+        }
       </div>
     </div>
   </div>
@@ -172,40 +172,154 @@ const coreStack = [
 <style>
   .hero-glow {
     background:
-      radial-gradient(48rem 26rem at 18% 0%, rgb(var(--accent-fill) / 0.16), transparent 70%),
-      radial-gradient(36rem 22rem at 85% 10%, rgb(var(--accent) / 0.1), transparent 70%);
+      radial-gradient(46rem 26rem at 78% 8%, rgb(var(--accent-fill) / 0.2), transparent 70%),
+      radial-gradient(34rem 20rem at 12% 0%, rgb(var(--accent-fill) / 0.09), transparent 70%);
     mask-image: linear-gradient(to bottom, #000 40%, transparent);
   }
   :global(html:not(.dark)) .hero-glow {
-    opacity: 0.7;
-  }
-
-  /* Retícula de puntos: da referencia espacial al parallax sin competir con el texto */
-  .hero-grid {
-    background-image: radial-gradient(rgb(var(--fg) / 0.13) 1px, transparent 1.5px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(70% 55% at 60% 35%, #000 10%, transparent 75%);
-  }
-  :global(html:not(.dark)) .hero-grid {
     opacity: 0.6;
   }
 
-  /* Al salir el hero, el texto se hunde (parallax) y se desvanece */
-  .hero-copy {
-    opacity: calc(1 - var(--exit, 0) * 1.25);
+  /* El verbo de la pestaña activa toma el color de acento */
+  .verb {
+    transition: color var(--dur-base) var(--ease-out-soft);
+  }
+  .verb[data-on] {
+    color: rgb(var(--accent));
   }
 
-  /* La foto es algo mayor que su marco para poder moverse dentro sin bordes */
-  .portrait-img {
-    scale: 1.12;
+  /* ── Pestañas ── */
+  .demo-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    max-width: 24rem;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    background: rgb(var(--fg) / 0.07);
+  }
+  .demo-tab {
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+    border-radius: 9999px;
+    font-size: var(--text-callout);
+    font-weight: 600;
+    color: rgb(var(--muted));
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-out-soft),
+      background-color var(--dur-fast) var(--ease-out-soft);
+  }
+  .demo-tab[aria-selected="true"] {
+    color: rgb(var(--fg));
+    background: rgb(var(--surface));
+    box-shadow: 0 0 0 1px rgb(var(--line) / var(--line-alpha)), 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+  @media (hover: hover) {
+    .demo-tab:hover {
+      color: rgb(var(--fg));
+    }
+  }
+  /* Sin JS las pestañas no harían nada: queda la primera demostración */
+  :global(html:not(.js)) .demo-tabs {
+    display: none;
+  }
+
+  /* ── Paneles: en la misma celda, para que cambiar no mueva la página ── */
+  .demo-panels {
+    display: grid;
+    margin-top: 1rem;
+  }
+  .demo-panel {
+    grid-area: 1 / 1;
+    min-width: 0;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+      opacity var(--dur-fast) var(--ease-in-soft),
+      translate var(--dur-fast) var(--ease-in-soft),
+      visibility 0s linear var(--dur-fast);
+  }
+  .demo-panel[data-active] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--dur-base) var(--ease-out-soft),
+      translate 0.5s var(--ease-spring),
+      visibility 0s;
+  }
+
+  @media (min-width: 64rem) {
+    /* La demostración sobresale del contenedor en pantallas anchas */
+    .hero-demo {
+      margin-right: calc(-1 * clamp(0rem, (100vw - 74rem) / 2, 8rem));
+    }
+    /* Al salir el hero, el texto se hunde (parallax) y se desvanece */
+    .hero-copy {
+      opacity: calc(1 - var(--exit, 0) * 1.25);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .hero-copy {
       opacity: 1;
     }
-    .portrait-img {
-      scale: none;
+    .demo-panel,
+    .demo-panel[data-active] {
+      translate: none;
     }
   }
 </style>
+
+<script>
+  // Pestañas según el patrón WAI-ARIA: flechas, Inicio y Fin mueven el foco y
+  // activan; solo la pestaña activa está en el orden de tabulación.
+  const demo = document.querySelector<HTMLElement>("[data-demo]");
+  if (demo) {
+    const tabs = [...demo.querySelectorAll<HTMLButtonElement>("[data-demo-tab]")];
+    const verbs = document.querySelectorAll<HTMLElement>("[data-verb]");
+
+    // El observador global ya marcó como visto el recorrido de los paneles
+    // ocultos: para redibujarlo se quita la clase, se fuerza el cálculo y vuelve.
+    const redraw = (flow: Element | null | undefined) => {
+      if (!flow) return;
+      flow.classList.remove("is-visible");
+      void flow.clientWidth;
+      flow.classList.add("is-visible");
+    };
+
+    const select = (tab: HTMLButtonElement, { focus = false, initial = false } = {}) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        panel?.toggleAttribute("data-active", on);
+        // Al cargar no: lo dibuja el observador cuando entra en pantalla
+        if (on && !initial) redraw(panel?.querySelector("[data-inview]"));
+      }
+      verbs.forEach((v) => v.toggleAttribute("data-on", v.dataset.verb === tab.dataset.demoTab));
+      if (focus) tab.focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (e) => {
+        const next = {
+          ArrowRight: (i + 1) % tabs.length,
+          ArrowLeft: (i - 1 + tabs.length) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        select(tabs[next], { focus: true });
+      });
+    });
+
+    if (tabs[0]) select(tabs[0], { initial: true });
+  }
+</script>

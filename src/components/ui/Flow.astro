@@ -1,0 +1,156 @@
+---
+/**
+ * Recorrido de un proceso: pasos unidos por una línea que se dibuja al entrar
+ * en pantalla y termina en verde (hecho). Es el hilo visual del portafolio:
+ * cada proyecto se explica por el camino que resuelve de principio a fin.
+ *
+ * Accesible: es una lista ordenada con nombre. Sin JS o con movimiento
+ * reducido se ve completa y quieta.
+ */
+interface Props {
+  steps: readonly string[];
+  /** Nombre del recorrido para lectores de pantalla. */
+  label: string;
+  size?: "sm" | "lg";
+  class?: string;
+}
+
+const { steps, label, size = "sm", class: className } = Astro.props;
+---
+
+<ol
+  role="list"
+  aria-label={label}
+  data-inview
+  class:list={["flow", `flow--${size}`, className]}
+  style={`--steps:${steps.length}`}
+>
+  {steps.map((step, i) => <li class="flow-step" style={`--i:${i}`}>{step}</li>)}
+</ol>
+
+<style>
+  .flow {
+    --dot: 0.625rem;
+    --stroke: 2px;
+    --step: 220ms;
+    /* Escala de la que parte cada tramo: crece en el sentido del recorrido */
+    --line-from: 0 1;
+    display: grid;
+    /* La última columna mide lo que su texto: el último nodo cierra la línea. */
+    grid-template-columns: repeat(calc(var(--steps) - 1), minmax(0, 1fr)) auto;
+    font-size: var(--text-footnote);
+    line-height: 1.3;
+    font-weight: 550;
+    color: rgb(var(--fg));
+  }
+
+  .flow-step {
+    position: relative;
+    padding-top: calc(var(--dot) + 0.625rem);
+    padding-right: 0.625rem;
+  }
+  .flow-step:last-child {
+    padding-right: 0;
+  }
+
+  /* Nodo */
+  .flow-step::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 9999px;
+    background: rgb(var(--accent));
+  }
+  .flow-step:last-child::before {
+    background: rgb(var(--success));
+  }
+
+  /* Tramo hasta el siguiente nodo */
+  .flow-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: calc((var(--dot) - var(--stroke)) / 2);
+    left: calc(var(--dot) + 0.25rem);
+    right: 0.25rem;
+    height: var(--stroke);
+    border-radius: 9999px;
+    background: rgb(var(--accent) / 0.38);
+    transform-origin: left;
+  }
+
+  .flow--lg {
+    --dot: 0.75rem;
+  }
+  @media (min-width: 40rem) {
+    .flow--lg {
+      --dot: 1rem;
+      --stroke: 3px;
+      font-size: var(--text-headline);
+      font-weight: 620;
+    }
+  }
+
+  /* Muy estrecho, o con la letra ampliada: en columna, para que las etiquetas
+     no se pisen. */
+  @media (max-width: 22.4375rem) {
+    .flow {
+      --line-from: 1 0;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .flow-step {
+      padding: 0 0 0.875rem calc(var(--dot) + 0.625rem);
+    }
+    .flow-step:last-child {
+      padding-bottom: 0;
+    }
+    .flow-step::before {
+      top: calc((1lh - var(--dot)) / 2);
+    }
+    .flow-step:not(:last-child)::after {
+      top: calc((1lh + var(--dot)) / 2 + 0.25rem);
+      bottom: calc((var(--dot) - 1lh) / 2 + 0.25rem);
+      left: calc((var(--dot) - var(--stroke)) / 2);
+      right: auto;
+      width: var(--stroke);
+      height: auto;
+      transform-origin: top;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Antes de entrar en pantalla: sin dibujar (solo si hay JS que lo active) */
+    :global(.js) .flow:not(.is-visible) .flow-step::before {
+      scale: 0;
+    }
+    :global(.js) .flow:not(.is-visible) .flow-step::after {
+      scale: var(--line-from);
+    }
+    .flow.is-visible .flow-step::before {
+      animation: flow-dot 420ms var(--ease-spring) calc(var(--i) * var(--step)) both;
+    }
+    .flow.is-visible .flow-step::after {
+      animation: flow-line var(--step) linear calc(var(--i) * var(--step) + 120ms) both;
+    }
+  }
+
+  @keyframes flow-dot {
+    from {
+      scale: 0;
+    }
+  }
+  @keyframes flow-line {
+    from {
+      scale: var(--line-from);
+    }
+  }
+
+  @media print {
+    :global(.js) .flow .flow-step::before,
+    :global(.js) .flow .flow-step::after {
+      scale: 1 !important;
+    }
+  }
+</style>

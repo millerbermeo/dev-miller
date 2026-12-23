@@ -2,35 +2,39 @@
 import ThemeToggle from "./ThemeToggle.astro";
 import Button from "./ui/Button.astro";
 
+import { profile } from "../data/profile";
+
+// Los enlaces llevan «/» delante: también funcionan desde las páginas de caso.
 const navItems = [
-  { label: "Sobre mí", href: "#about" },
-  { label: "Proyectos", href: "#projects" },
-  { label: "Experiencia", href: "#experience" },
-  { label: "Stack", href: "#stack" },
-  { label: "Servicios", href: "#services" },
+  { label: "Proyectos", id: "projects" },
+  { label: "Experiencia", id: "experience" },
+  { label: "Stack", id: "stack" },
+  { label: "Sobre mí", id: "about" },
 ];
+/** En un caso, «Proyectos» queda marcado (en la portada lo decide el scroll). */
+const activeId = Astro.url.pathname.startsWith("/proyectos/") ? "projects" : undefined;
 ---
 
-<header id="site-header" class="fixed inset-x-0 top-0 z-50">
+<header id="site-header" class="fixed inset-x-0 top-0 z-50 print:hidden">
   <!-- Barra: material translúcido; el borde inferior aparece solo al hacer scroll -->
   <div class="header-bar material relative z-20">
     <div class="shell flex h-(--header-h) items-center justify-between gap-4">
       <a
-        href="#home"
-        class="press -mx-2 rounded-full px-2 py-1 text-headline font-semibold tracking-tight text-fg"
-        aria-label="Miller Rivera, ir al inicio"
+        href="/#home"
+        class="press -mx-2 rounded-full px-2 py-1 text-headline leading-tight font-semibold tracking-tight text-fg min-[19rem]:whitespace-nowrap"
       >
-        Miller Rivera
+        {profile.name}<span class="sr-only">, ir al inicio</span>
       </a>
 
       <nav aria-label="Principal" class="hidden md:block">
         <ul class="flex items-center gap-0.5">
           {
-            navItems.map(({ label, href }) => (
+            navItems.map(({ label, id }) => (
               <li>
                 <a
-                  href={href}
-                  data-nav-link={href.slice(1)}
+                  href={`/#${id}`}
+                  data-nav-link={id}
+                  aria-current={id === activeId ? "true" : undefined}
                   class="nav-link press rounded-full px-3 py-2 text-footnote font-medium text-muted hover:text-fg"
                 >
                   {label}
@@ -43,7 +47,8 @@ const navItems = [
 
       <div class="flex items-center gap-1.5">
         <ThemeToggle />
-        <Button href="#contact" size="sm" class="hidden sm:inline-flex">Contactar</Button>
+        <Button href={profile.cv} variant="secondary" size="sm" external>CV</Button>
+        <Button href="/#contact" size="sm" class="max-sm:hidden">Contactar</Button>
 
         <button
           type="button"
@@ -78,11 +83,12 @@ const navItems = [
     >
       <ul class="flex flex-col">
         {
-          navItems.map(({ label, href }, i) => (
+          navItems.map(({ label, id }, i) => (
             <li class="menu-item" style={`--i:${i}`}>
               <a
-                href={href}
-                data-nav-link={href.slice(1)}
+                href={`/#${id}`}
+                data-nav-link={id}
+                aria-current={id === activeId ? "true" : undefined}
                 class="press flex min-h-12 items-center justify-between rounded-2xl px-4 text-headline text-fg hover:bg-fg/[.06] aria-[current=true]:text-accent"
               >
                 {label}
@@ -93,7 +99,7 @@ const navItems = [
         }
       </ul>
       <div class="menu-item mt-2 border-t px-2 pt-3 pb-1" style={`--i:${navItems.length}`}>
-        <Button href="#contact" size="lg" class="w-full">Contactar</Button>
+        <Button href="/#contact" size="lg" class="w-full">Contactar</Button>
       </div>
     </nav>
   </div>
@@ -226,7 +232,7 @@ const navItems = [
   }).observe(sentinel);
 
   /* ── Menú móvil: foco atrapado, Escape, fondo inerte ── */
-  // Todo lo visible del header (logo, tema, contactar, botón y menú) en orden
+  // Todo lo visible del header (logo, tema, CV, contactar, botón y menú) en orden
   // del DOM: el tema sigue accesible con el menú abierto.
   const focusables = () =>
     [...header.querySelectorAll<HTMLElement>("a[href], button")].filter(
@@ -288,7 +294,7 @@ const navItems = [
   /* ── Scroll-spy: marca la sección visible ── */
   const links = document.querySelectorAll<HTMLAnchorElement>("[data-nav-link]");
   // Se observan todas las secciones: las que no están en el menú (inicio,
-  // contacto) limpian el estado activo.
+  // formación, contacto) limpian el estado activo.
   const sections = document.querySelectorAll<HTMLElement>("main section[id]");
 
   const spy = new IntersectionObserver(

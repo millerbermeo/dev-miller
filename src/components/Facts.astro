@@ -1,0 +1,44 @@
+---
+/**
+ * Ficha para reclutadores: lo que hace falta para descartar o avanzar, y un
+ * botón que la copia lista para pegar en un ATS, un correo o un chat interno.
+ */
+import Button from "./ui/Button.astro";
+import Icon from "./ui/Icon.astro";
+import { facts, profile } from "../data/profile";
+
+const summary = [
+  `${profile.name}, ${profile.role.toLowerCase()}`,
+  ...facts.map((f) => `${f.term}: ${f.detail}`),
+  `Correo: ${profile.email}`,
+  `WhatsApp: ${profile.whatsappLabel}`,
+  `LinkedIn: ${profile.linkedin}`,
+  `Portafolio: ${profile.site}`,
+  `CV: ${profile.site}${profile.cv}`,
+].join("\n");
+---
+
+<section aria-labelledby="facts-title" class="pb-4 sm:pb-6">
+  <div class="shell">
+    <div data-reveal class="border-y py-7 sm:py-9">
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h2 id="facts-title" class="text-headline text-fg">Lo esencial para reclutadores</h2>
+        <Button variant="secondary" size="sm" data-copy={summary} data-copy-done="Resumen copiado">
+          <Icon name="copy" class="size-4" />
+          <span data-copy-label>Copiar resumen</span>
+        </Button>
+      </div>
+
+      <dl class="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          facts.map((f) => (
+            <div class="flex gap-4 sm:block">
+              <dt class="w-32 shrink-0 text-footnote text-muted sm:w-auto">{f.term}</dt>
+              <dd class="text-callout font-medium text-fg sm:mt-1">{f.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>

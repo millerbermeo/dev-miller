@@ -1,58 +1,52 @@
 ---
+import { Image } from "astro:assets";
 import SectionHeading from "./ui/SectionHeading.astro";
-
-const stats = [
-  { value: 4, suffix: "+", label: "Años de experiencia" },
-  { value: 3, suffix: "+", label: "Años en producción" },
-  { value: 18, suffix: "+", label: "Proyectos entregados" },
-];
+import miller from "../assets/miller.jpeg";
+import { areas, profile } from "../data/profile";
 ---
 
 <section id="about" aria-labelledby="about-title" class="section-y">
-  <div class="shell">
-    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
-      <div class="lg:col-span-7">
-        <SectionHeading
-          id="about-title"
-          eyebrow="Sobre mí"
-          title="Desarrollador enfocado en impacto real, no solo en código"
-          class="mb-8! sm:mb-10!"
+  <div class="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
+    <div class="lg:col-span-4">
+      <figure
+        data-reveal
+        class="relative aspect-square w-full max-w-xs overflow-hidden rounded-card bg-surface-2 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:aspect-[4/5] lg:max-w-none"
+      >
+        <Image
+          src={miller}
+          alt={`Retrato de ${profile.name}`}
+          widths={[320, 480, 720, 900]}
+          sizes="(min-width: 64rem) 26rem, 20rem"
+          loading="lazy"
+          data-parallax="0.1"
+          data-parallax-max="26"
+          class="portrait size-full object-cover"
         />
-        <div data-reveal class="max-w-[62ch] space-y-5 text-lead text-muted">
-          <p>
-            Construyo sistemas críticos de negocio: plataformas SaaS, puntos de
-            venta y soluciones con IA integrada, con años de proyectos propios
-            afinando el oficio.
-          </p>
-          <p>
-            Me especializo en <strong class="font-semibold text-fg">backend y desarrollo fullstack</strong>,
-            con foco en automatización con IA, integración de APIs,
-            arquitecturas orientadas a operaciones y apps móviles con React Native.
-          </p>
-          <p>
-            Entiendo el negocio detrás de cada solución: identifico el problema,
-            diseño la arquitectura y entrego resultados.
-          </p>
-        </div>
+      </figure>
+    </div>
+
+    <div class="lg:col-span-8">
+      <SectionHeading id="about-title" title="Primero entiendo el negocio, después escribo el código" class="mb-6! sm:mb-7!" />
+
+      <div data-reveal class="max-w-[62ch] space-y-4 text-lead text-muted">
+        <p>
+          Identifico el problema, diseño la arquitectura y la llevo a producción. Trabajo sobre
+          todo en <strong class="font-semibold text-fg">backend y fullstack</strong>: puntos de
+          venta, plataformas SaaS, integraciones y apps móviles.
+        </p>
+        <p>
+          Uso la IA en dos frentes: dentro del producto, para atender y clasificar, y en mi forma
+          de trabajar, con agentes que escriben, prueban y revisan bajo mis reglas.
+        </p>
       </div>
 
-      <!-- Cifras: tiles con count-up (tabular-nums para que no salten) -->
-      <dl class="grid grid-cols-3 gap-3 self-end sm:gap-4 lg:col-span-5 lg:grid-cols-1">
+      <h3 id="services" data-reveal class="mt-12 text-title-2 text-fg">En qué puedo entrar a tu equipo</h3>
+      <dl class="mt-5 border-t">
         {
-          stats.map((s, i) => (
-            <div
-              data-reveal
-              style={`--reveal-i:${i}`}
-              class="card flex flex-col-reverse justify-end gap-1 p-4 sm:p-6 lg:flex-row-reverse lg:items-baseline lg:justify-between lg:p-7"
-            >
-              <dt class="text-footnote leading-snug text-muted sm:text-callout">{s.label}</dt>
-              <dd
-                class="text-title-1 text-fg tabular-nums"
-                data-count={s.value}
-                data-suffix={s.suffix}
-              >
-                {s.value}{s.suffix}
-              </dd>
+          areas.map((area) => (
+            <div data-reveal class="grid gap-x-8 gap-y-1 border-b py-5 sm:grid-cols-[13rem_minmax(0,1fr)]">
+              <dt class="text-headline text-fg">{area.title}</dt>
+              <dd class="text-callout text-muted sm:pt-0.5">{area.detail}</dd>
             </div>
           ))
         }
@@ -60,3 +54,15 @@ const stats = [
     </div>
   </div>
 </section>
+
+<style>
+  /* La foto es algo mayor que su marco para moverse dentro sin dejar bordes */
+  .portrait {
+    scale: 1.14;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .portrait {
+      scale: none;
+    }
+  }
+</style>

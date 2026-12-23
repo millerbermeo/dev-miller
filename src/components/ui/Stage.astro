@@ -1,0 +1,190 @@
+---
+/**
+ * Escenario de un proyecto: sus capturas sobre el color de marca del producto,
+ * recortadas a derecha y abajo para que se lean más grandes, y con dos
+ * profundidades de parallax (el teléfono, más cerca, se mueve más).
+ *
+ *  · Proyecto de escritorio → una captura; `phone` superpone una de teléfono.
+ *  · Proyecto móvil (`mobile`) → tres teléfonos escalonados.
+ *  · Proyecto sin capturas → su recorrido en grande.
+ *
+ * La proporción (y con ella el zoom de la captura) la decide quien lo usa con
+ * una clase `aspect-*`.
+ */
+import { Image } from "astro:assets";
+import type { Project, Shot } from "../../data/projects";
+import { projectImage, widthsFor } from "../../lib/projectImages";
+import Flow from "./Flow.astro";
+
+interface Props {
+  project: Project;
+  /** Índice de la captura principal. */
+  shot?: number;
+  /** Captura de teléfono por delante de la principal. */
+  phone?: Shot;
+  /** Ancho aproximado del escenario, para elegir el tamaño de imagen. */
+  sizes: string;
+  /** Está en la primera pantalla: se carga sin esperar. */
+  priority?: boolean;
+  /** Las imágenes ya se describen al lado (tarjetas enlazadas). */
+  decorative?: boolean;
+  class?: string;
+}
+
+const {
+  project,
+  shot = 0,
+  phone,
+  sizes,
+  priority = false,
+  decorative = false,
+  class: className,
+} = Astro.props;
+
+const main = project.mobile ? undefined : project.shots[shot];
+const phones = project.mobile ? project.shots.slice(0, 3) : [];
+const alt = (s: Shot) => (decorative ? "" : s.alt);
+const loading = priority ? ("eager" as const) : ("lazy" as const);
+---
+
+<div class:list={["stage", className]} style={`--tint:${project.tint}`}>
+  {
+    main && (
+      <div class="stage-window" data-parallax="-0.06" data-parallax-max="18">
+        <Image
+          src={projectImage(main.src)}
+          alt={alt(main)}
+          widths={widthsFor(projectImage(main.src), [640, 960, 1280, 1800])}
+          sizes={sizes}
+          loading={loading}
+          fetchpriority={priority ? "high" : undefined}
+          decoding="async"
+        />
+      </div>
+    )
+  }
+
+  {
+    phone && (
+      <div class="stage-phone stage-phone--over" data-parallax="-0.13" data-parallax-max="34">
+        <Image
+          src={projectImage(phone.src)}
+          alt={alt(phone)}
+          widths={widthsFor(projectImage(phone.src), [200, 320, 480])}
+          sizes="(min-width: 64rem) 160px, 26vw"
+          loading={loading}
+          decoding="async"
+        />
+      </div>
+    )
+  }
+
+  {
+    phones.map((p, i) => (
+      <div
+        class:list={["stage-phone", `stage-phone--${i + 1}`]}
+        data-parallax={["-0.05", "-0.1", "-0.03"][i]}
+        data-parallax-max={["14", "22", "10"][i]}
+      >
+        <Image
+          src={projectImage(p.src)}
+          alt={alt(p)}
+          widths={widthsFor(projectImage(p.src), [240, 360, 540])}
+          sizes="(min-width: 64rem) 180px, 30vw"
+          loading={loading}
+          decoding="async"
+        />
+      </div>
+    ))
+  }
+
+  {
+    !main && !phones.length && project.flow && (
+      <div class="stage-flow">
+        <Flow steps={project.flow} label={`Recorrido de ${project.name}`} size="lg" />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .stage-window {
+    position: absolute;
+    top: 9%;
+    left: 8%;
+    width: 100%;
+    height: 108%;
+    overflow: hidden;
+    border-top-left-radius: 0.75rem;
+    background: rgb(var(--surface));
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.16),
+      0 1.5rem 3.5rem -1rem rgb(0 0 0 / 0.5);
+  }
+  .stage-window :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+
+  .stage-phone {
+    position: absolute;
+    width: 28%;
+    aspect-ratio: 738 / 1600;
+    overflow: hidden;
+    /* En proporción a la pantalla: 13 % del ancho ≈ 6 % del alto */
+    border-radius: 13% / 6%;
+    background: #0b0b0d;
+    box-shadow:
+      0 0 0 3px #0b0b0d,
+      0 0 0 4px rgb(255 255 255 / 0.16),
+      0 1.5rem 3rem -0.75rem rgb(0 0 0 / 0.6);
+  }
+  .stage-phone :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .stage-phone--1 {
+    top: 20%;
+    left: 6%;
+  }
+  .stage-phone--2 {
+    top: 9%;
+    left: 36%;
+  }
+  .stage-phone--3 {
+    top: 28%;
+    left: 66%;
+  }
+  .stage-phone--over {
+    top: 24%;
+    right: 6%;
+    width: 24%;
+  }
+
+  .stage-flow {
+    display: grid;
+    height: 100%;
+    align-content: center;
+    padding-inline: 8%;
+  }
+
+  /* Al pasar por el enlace que lo contiene, la captura se acerca un poco */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .stage-window,
+    .stage-phone {
+      transition: scale 0.6s var(--ease-spring);
+      transform-origin: 30% 30%;
+    }
+    :global(a:hover) > .stage .stage-window,
+    :global(article:has(h3 a:hover)) .stage .stage-window {
+      scale: 1.025;
+    }
+    :global(a:hover) > .stage .stage-phone,
+    :global(article:has(h3 a:hover)) .stage .stage-phone {
+      scale: 1.03;
+    }
+  }
+</style>

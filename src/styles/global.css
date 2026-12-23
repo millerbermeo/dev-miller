@@ -33,14 +33,14 @@
   --font-display: var(--font-sans);
 
   /* Escala fluida. Grande → interlineado corto y tracking negativo. */
-  --text-display: clamp(2.625rem, 1.35rem + 5.4vw, 5.5rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.038em;
+  --text-display: clamp(2.25rem, 1.5rem + 2.9vw, 3.75rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.034em;
   --text-display--font-weight: 700;
 
-  --text-title-1: clamp(2rem, 1.35rem + 2.8vw, 3.5rem);
-  --text-title-1--line-height: 1.06;
-  --text-title-1--letter-spacing: -0.03em;
+  --text-title-1: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  --text-title-1--line-height: 1.1;
+  --text-title-1--letter-spacing: -0.028em;
   --text-title-1--font-weight: 700;
 
   --text-title-2: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
@@ -71,15 +71,12 @@
   --text-caption--letter-spacing: 0.01em;
 
   /* ── Radios ── */
-  --radius-chip: 0.625rem;
   --radius-card: 1.5rem;
   --radius-panel: 2rem;
 
   /* ── Sombras (hairline + elevación; el color se adapta al tema) ── */
   --shadow-card: 0 0 0 1px rgb(var(--line) / var(--line-alpha)),
     0 1px 2px rgb(var(--shadow) / 0.04), 0 10px 30px -18px rgb(var(--shadow) / 0.22);
-  --shadow-card-hover: 0 0 0 1px rgb(var(--line) / calc(var(--line-alpha) * 1.6)),
-    0 2px 4px rgb(var(--shadow) / 0.05), 0 22px 48px -22px rgb(var(--shadow) / 0.32);
   --shadow-float: 0 0 0 1px rgb(var(--line) / var(--line-alpha)),
     0 12px 40px -12px rgb(var(--shadow) / 0.35);
 
@@ -89,16 +86,6 @@
   --ease-spring: var(--motion-spring);
   --ease-out-soft: cubic-bezier(0.2, 0.9, 0.25, 1);
   --ease-in-soft: cubic-bezier(0.75, 0, 0.8, 0.1);
-
-  --animate-ping-soft: ping-soft 2.4s cubic-bezier(0, 0, 0.2, 1) 3;
-
-  @keyframes ping-soft {
-    75%,
-    100% {
-      transform: scale(2.2);
-      opacity: 0;
-    }
-  }
 }
 
 /* ═══════════════════ Tokens por tema ═══════════════════ */
@@ -115,12 +102,13 @@
     --accent-fill: 91 74 230; /* #5b4ae6 — botón primario, blanco encima 5.9:1 */
     --accent-fill-hover: 79 63 217; /* #4f3fd9 — 6.9:1 */
     --on-accent: 255 255 255;
-    --success: 26 127 55; /* #1a7f37 — 4.7:1 sobre bg */
+    --success: 23 113 49; /* #177131 — 5.6:1 sobre bg */
     --line: 0 0 0;
     --line-alpha: 0.08;
     --shadow: 15 15 30;
     --material: 245 245 247; /* base del material translúcido */
     --material-alpha: 0.72;
+    --stage-mix: 30%;
 
     /* Duraciones: instantáneo (press), rápido (hover), base, lento (revelados) */
     --dur-instant: 100ms;
@@ -153,7 +141,26 @@
     --shadow: 0 0 0;
     --material: 16 16 18;
     --material-alpha: 0.7;
+    --stage-mix: 46%;
     color-scheme: dark;
+  }
+
+  /* 🖨 PAPEL — siempre claro, aunque la web esté en oscuro */
+  @media print {
+    :root,
+    .dark {
+      --bg: 255 255 255;
+      --surface: 255 255 255;
+      --surface-2: 245 245 247;
+      --fg: 20 20 22;
+      --muted: 66 66 72;
+      --faint: 92 92 98;
+      --accent: 79 63 217;
+      --success: 23 113 49;
+      --line: 0 0 0;
+      --line-alpha: 0.16;
+      color-scheme: light;
+    }
   }
 
   @supports (transition-timing-function: linear(0, 1)) {
@@ -273,7 +280,7 @@
 
 /* Ritmo vertical de secciones */
 @utility section-y {
-  padding-block: clamp(4.5rem, 3rem + 7vw, 8.5rem);
+  padding-block: clamp(3.5rem, 2.5rem + 4.5vw, 6.5rem);
 }
 
 /* Feedback instantáneo al presionar (pointer-down), vuelta con resorte */
@@ -286,27 +293,6 @@
     scale: 0.97;
     transition-duration: var(--dur-instant);
     transition-timing-function: ease-out;
-  }
-}
-
-/* Tarjeta: superficie elevada con hairline (sin bordes duros) */
-@utility card {
-  background-color: rgb(var(--surface));
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-/* Tarjeta interactiva: se eleva con resorte al pasar el cursor */
-@utility card-lift {
-  transition:
-    translate var(--dur-base) var(--ease-spring),
-    box-shadow var(--dur-base) var(--ease-out-soft);
-
-  @media (hover: hover) {
-    &:hover {
-      translate: 0 -3px;
-      box-shadow: var(--shadow-card-hover);
-    }
   }
 }
 
@@ -323,26 +309,31 @@
   }
 }
 
-/* Texto con degradado estático del acento (sin animación en bucle) */
-@utility text-gradient {
-  background-image: linear-gradient(
-    100deg,
-    rgb(var(--accent)) 0%,
-    rgb(var(--accent-fill)) 45%,
-    rgb(var(--accent)) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Enlace de texto: subrayado fino que se marca al pasar el cursor */
+@utility link {
+  color: rgb(var(--fg));
+  text-decoration-line: underline;
+  text-decoration-color: rgb(var(--fg) / 0.28);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  border-radius: 0.25rem;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out-soft);
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-color: rgb(var(--accent));
+    }
+  }
 }
 
-/* Eyebrow / sobretítulo de sección */
-@utility eyebrow {
-  font-size: var(--text-callout);
-  line-height: 1.3;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  color: rgb(var(--accent));
+/* Escenario de una captura: fondo con el color de marca del producto. Cada
+   proyecto define `--tint` (canales RGB) y aquí se mezcla con la superficie. */
+@utility stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-card);
+  background-color: color-mix(in oklab, rgb(var(--tint)) var(--stage-mix), rgb(var(--surface)));
 }
 
 /* ═══════════════════ Revelado al hacer scroll ═══════════════════
@@ -369,6 +360,14 @@
       translate: none;
       transition: opacity 200ms linear;
       transition-delay: 0s;
+    }
+  }
+
+  /* Al imprimir no hay scroll que revele nada: todo a la vista */
+  @media print {
+    .js [data-reveal] {
+      opacity: 1;
+      translate: none;
     }
   }
 
@@ -405,6 +404,14 @@
   }
   .skip-link:focus-visible {
     translate: 0 0;
+  }
+}
+
+/* Paso entre la portada y los casos: el mismo cross-fade, sin JS. Donde el
+   navegador no lo soporta, la navegación es la normal. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 }
 

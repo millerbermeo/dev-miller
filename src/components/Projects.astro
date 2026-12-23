@@ -1,111 +1,99 @@
 ---
-import { projects } from "../data/projects";
-import ProjectCard from "./ProjectCard.astro";
-import ProjectCompact from "./ProjectCompact.astro";
 import SectionHeading from "./ui/SectionHeading.astro";
-import Button from "./ui/Button.astro";
 import Icon from "./ui/Icon.astro";
+import ProjectFeature from "./ProjectFeature.astro";
+import { projectPath, visibleProjects } from "../data/projects";
 
-const visible = projects.filter((p) => !p.hidden);
-const featured = visible.filter((p) => p.featured);
-const rest = visible.filter((p) => !p.featured);
-const [lead, ...others] = featured;
+const featured = visibleProjects.filter((p) => p.featured);
+const rest = visibleProjects.filter((p) => !p.featured);
+
+/**
+ * Ritmo de los destacados: uno ancho y una pareja, alternando el lado de la
+ * captura. Sale del orden de los datos, así que añadir u ocultar proyectos no
+ * deja huecos: si al final queda uno sin pareja, se muestra ancho.
+ */
+const rows: { wide: boolean; flip: boolean; items: typeof featured }[] = [];
+for (let i = 0; i < featured.length; ) {
+  const wide = rows.length % 2 === 0 || i === featured.length - 1;
+  const items = featured.slice(i, i + (wide ? 1 : 2));
+  rows.push({ wide, flip: wide && rows.filter((r) => r.wide).length % 2 === 1, items });
+  i += items.length;
+}
 ---
 
 <section id="projects" aria-labelledby="projects-title" class="section-y">
   <div class="shell">
     <SectionHeading
       id="projects-title"
-      eyebrow="Proyectos"
-      title="Trabajo destacado"
-      description={`${featured.length} casos seleccionados. Cada uno con su problema, solución y resultado.`}
+      title="Un problema de negocio, resuelto de principio a fin"
+      description="Cada caso muestra el recorrido que resuelve, el resultado y con qué está hecho."
     />
 
-    <div class="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
+    <div class="grid gap-16 sm:gap-20 lg:gap-24">
       {
-        lead && (
-          <div data-reveal class="lg:col-span-2">
-            <ProjectCard project={lead} wide eager />
-          </div>
-        )
-      }
-      {
-        others.map((project, i) => {
-          // Si el total es impar, el último ocupa las dos columnas para no dejar un hueco.
-          const orphan = others.length % 2 === 1 && i === others.length - 1;
-          return (
-            <div data-reveal style={`--reveal-i:${i % 2}`} class:list={[orphan && "lg:col-span-2"]}>
-              <ProjectCard project={project} wide={orphan} />
+        rows.map((row) =>
+          row.wide ? (
+            <ProjectFeature project={row.items[0]} layout="wide" flip={row.flip} />
+          ) : (
+            <div class="grid gap-16 md:grid-cols-2 md:gap-8 lg:gap-12">
+              {row.items.map((project) => (
+                <ProjectFeature project={project} />
+              ))}
             </div>
-          );
-        })
+          ),
+        )
       }
     </div>
 
     {
       rest.length > 0 && (
-        <div class="mt-14 sm:mt-16">
-          <h3 id="more-projects-title" class="text-title-2 text-fg">
-            Más proyectos
-          </h3>
-          <p class="mt-1 text-callout text-muted">Otros trabajos, en resumen.</p>
-          <div
-            role="list"
-            aria-labelledby="more-projects-title"
-            class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-6"
-          >
-            {rest.map((project, i) => {
-              // Con 5: tres arriba (2 col c/u) y dos abajo (3 col c/u); sin huecos.
-              const span =
-                rest.length % 3 === 2 && i >= rest.length - 2
-                  ? "lg:col-span-3"
-                  : rest.length % 3 === 1 && i === rest.length - 1
-                    ? "lg:col-span-6"
-                    : "lg:col-span-2";
-              return (
-                <div role="listitem" data-reveal style={`--reveal-i:${i % 3}`} class:list={[span]}>
-                  <ProjectCompact project={project} />
-                </div>
-              );
-            })}
-          </div>
+        <div class="mt-20 lg:mt-28">
+          <h3 data-reveal class="text-title-2 text-fg">Más proyectos</h3>
+          <ul role="list" class="mt-5 border-t">
+            {rest.map((project) => (
+              <li data-reveal class="border-b">
+                <a
+                  href={projectPath(project)}
+                  class="more-row grid gap-x-8 gap-y-2 py-6 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_1.25rem] md:items-start"
+                >
+                  <span>
+                    <span class="more-name block text-headline text-fg">{project.name}</span>
+                    <span class="mt-0.5 block text-footnote text-muted">{project.label}</span>
+                  </span>
+                  <span class="max-w-[62ch]">
+                    <span class="block text-callout text-fg/85">{project.summary}</span>
+                    <span class="mt-1.5 block text-footnote text-muted">
+                      <span class="sr-only">Tecnologías: </span>
+                      {project.stack.slice(0, 5).join(", ")}
+                    </span>
+                  </span>
+                  <Icon name="arrow-right" class="more-arrow hidden size-5 text-muted md:block" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       )
     }
-
-    <div class="mt-10 flex justify-center">
-      <Button href="https://github.com/millerbermeo" variant="ghost" external class="text-muted hover:text-fg">
-        <Icon name="github" class="size-4" />
-        Ver más en GitHub
-        <Icon name="arrow-up-right" class="size-3.5" />
-      </Button>
-    </div>
   </div>
 </section>
 
-<script>
-  // Selector de capturas: cambia la imagen al instante cuando ya está decodificada.
-  document.querySelectorAll<HTMLButtonElement>("[data-thumb]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const card = btn.closest("[data-project-card]");
-      const img = card?.querySelector<HTMLImageElement>("[data-main-image]");
-      const { src, srcset } = btn.dataset;
-      if (!card || !img || !src || btn.getAttribute("aria-pressed") === "true") return;
-
-      card.querySelectorAll("[data-thumb]").forEach((t) => t.setAttribute("aria-pressed", "false"));
-      btn.setAttribute("aria-pressed", "true");
-
-      img.setAttribute("data-swapping", "");
-      const next = new Image();
-      next.sizes = img.sizes;
-      if (srcset) next.srcset = srcset;
-      next.src = src;
-      try {
-        await next.decode();
-      } catch {}
-      if (srcset) img.srcset = srcset;
-      img.src = src;
-      img.removeAttribute("data-swapping");
-    });
-  });
-</script>
+<style>
+  .more-name {
+    transition: color var(--dur-fast) var(--ease-out-soft);
+  }
+  .more-row :global(.more-arrow) {
+    transition:
+      translate var(--dur-base) var(--ease-spring),
+      color var(--dur-fast) var(--ease-out-soft);
+  }
+  @media (hover: hover) {
+    .more-row:hover .more-name,
+    .more-row:hover :global(.more-arrow) {
+      color: rgb(var(--accent));
+    }
+    .more-row:hover :global(.more-arrow) {
+      translate: 0.25rem 0;
+    }
+  }
+</style>

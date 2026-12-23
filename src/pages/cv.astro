@@ -1,0 +1,329 @@
+---
+/**
+ * CV en la web e imprimible. De aquí sale public/cv-miller-rivera.pdf (el
+ * README explica cómo regenerarlo): los datos son los mismos que en la portada.
+ *
+ * Pensado para filtros automáticos (ATS): una columna, títulos habituales,
+ * texto seleccionable y sin iconos.
+ */
+import Layout from "../layouts/Layout.astro";
+import Footer from "../components/Footer.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/ui/Icon.astro";
+import { awards, courses, education, experience, profile, stack } from "../data/profile";
+import { projectPath, visibleProjects } from "../data/projects";
+import { lowerFirst } from "../lib/text";
+
+/** URL sin protocolo ni barra final, para leerla en papel. */
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+const contact = [
+  { label: profile.email, href: `mailto:${profile.email}` },
+  { label: profile.whatsappLabel, href: `https://wa.me/${profile.whatsapp}` },
+  { label: bare(profile.site), href: profile.site },
+  { label: bare(profile.linkedin), href: profile.linkedin },
+  { label: bare(profile.github), href: profile.github },
+];
+
+const featured = visibleProjects.filter((p) => p.featured);
+---
+
+<Layout
+  title={`CV de ${profile.name}, desarrollador fullstack`}
+  description={`Currículum de ${profile.name}: experiencia, proyectos en producción, tecnologías y formación. Descárgalo en PDF.`}
+>
+  <main id="main" tabindex="-1" class="cv-page">
+    <div class="cv-actions">
+      <Button href="/" variant="ghost" size="sm" class="text-muted hover:text-fg">
+        <Icon name="arrow-right" class="size-4 rotate-180" />
+        Volver al portafolio
+      </Button>
+      <Button href={profile.cv} size="sm" external>
+        <Icon name="download" class="size-4" />
+        Descargar PDF
+      </Button>
+    </div>
+
+    <article class="cv">
+      <header>
+        <h1>{profile.name}</h1>
+        <p class="cv-role">{profile.role}, {profile.location} ({profile.timezone})</p>
+        <ul role="list" class="cv-contact" aria-label="Contacto">
+          {contact.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+        </ul>
+      </header>
+
+      <section aria-labelledby="cv-profile">
+        <h2 id="cv-profile">Perfil</h2>
+        <p>{profile.summary}</p>
+      </section>
+
+      <section aria-labelledby="cv-experience">
+        <h2 id="cv-experience">Experiencia</h2>
+        {
+          experience.map((job) => (
+            <div class="cv-item">
+              <div class="cv-line">
+                <h3>{job.role}, {job.place}</h3>
+                <p class="cv-date">{job.from} a {job.to.toLowerCase()}</p>
+              </div>
+              <ul class="cv-points">
+                {job.points.map((point) => <li>{point}</li>)}
+              </ul>
+              {job.stack && <p class="cv-stack">{job.stack.join(", ")}</p>}
+            </div>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="cv-projects">
+        <h2 id="cv-projects">Proyectos</h2>
+        {
+          featured.map((project) => (
+            <div class="cv-item">
+              <div class="cv-line">
+                <h3>{project.name}, {lowerFirst(project.label)}</h3>
+                <p class="cv-date">
+                  <a href={new URL(projectPath(project), profile.site).href}>
+                    {bare(new URL(projectPath(project), profile.site).href)}
+                  </a>
+                </p>
+              </div>
+              <p>{project.result}</p>
+              <p class="cv-stack">{project.stack.slice(0, 6).join(", ")}</p>
+            </div>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="cv-skills">
+        <h2 id="cv-skills">Tecnologías</h2>
+        <dl class="cv-skills">
+          {
+            stack.map((group) => (
+              <div>
+                <dt>{group.label}</dt>
+                <dd>{group.items.join(", ")}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section aria-labelledby="cv-education">
+        <h2 id="cv-education">Formación</h2>
+        {
+          education.map((study) => (
+            <div class="cv-line">
+              <h3>{study.title}, {study.place}</h3>
+              <p class="cv-date">{study.period}</p>
+            </div>
+          ))
+        }
+        <p class="cv-stack">Cursos en Platzi: {lowerFirst(courses)}.</p>
+      </section>
+
+      <section aria-labelledby="cv-awards">
+        <h2 id="cv-awards">Reconocimientos</h2>
+        <ul class="cv-points">
+          {awards.map((award) => <li><strong>{award.title}.</strong> {award.detail}</li>)}
+        </ul>
+      </section>
+    </article>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .cv-page {
+    padding: calc(var(--header-h) + 1.5rem) clamp(0.75rem, 4vw, 2.5rem) 4rem;
+  }
+  .cv-actions,
+  .cv {
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+  .cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .cv {
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    border-radius: var(--radius-card);
+    background: rgb(var(--surface));
+    box-shadow: var(--shadow-card);
+    font-size: var(--text-callout);
+    line-height: 1.55;
+    color: rgb(var(--fg) / 0.88);
+  }
+  .cv h1 {
+    font-size: var(--text-title-1);
+    line-height: 1.1;
+    letter-spacing: -0.028em;
+    font-weight: 700;
+    color: rgb(var(--fg));
+  }
+  .cv-role {
+    margin-top: 0.25rem;
+    font-size: var(--text-headline);
+    color: rgb(var(--muted));
+  }
+  .cv-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.125rem;
+    margin-top: 0.875rem;
+    font-size: var(--text-footnote);
+  }
+  .cv a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--fg) / 0.28);
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+  .cv a:hover {
+    text-decoration-color: rgb(var(--accent));
+  }
+
+  .cv section {
+    margin-top: 2rem;
+  }
+  .cv h2 {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.375rem;
+    border-bottom: 1px solid rgb(var(--line) / calc(var(--line-alpha) * 2));
+    font-size: var(--text-headline);
+    font-weight: 650;
+    letter-spacing: -0.014em;
+    color: rgb(var(--accent));
+  }
+  .cv h3 {
+    font-weight: 620;
+    color: rgb(var(--fg));
+  }
+  .cv-item + .cv-item {
+    margin-top: 1.125rem;
+  }
+  .cv-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+  }
+  .cv-line + .cv-line {
+    margin-top: 0.375rem;
+  }
+  .cv-date,
+  .cv-stack {
+    font-size: var(--text-footnote);
+    color: rgb(var(--muted));
+    font-variant-numeric: tabular-nums;
+  }
+  .cv-stack {
+    margin-top: 0.25rem;
+  }
+  .cv-points {
+    margin-top: 0.25rem;
+    padding-left: 1.125rem;
+    list-style: disc;
+  }
+  .cv-points li {
+    margin-top: 0.1875rem;
+  }
+  .cv-points li::marker {
+    color: rgb(var(--accent));
+  }
+  .cv-skills > div {
+    display: grid;
+    gap: 0 1rem;
+    margin-top: 0.3125rem;
+  }
+  .cv-skills dt {
+    font-weight: 620;
+    color: rgb(var(--fg));
+  }
+  @media (min-width: 40rem) {
+    .cv-skills > div {
+      grid-template-columns: 10.5rem minmax(0, 1fr);
+    }
+  }
+
+  /* ── Papel: A4, texto compacto y sin adornos de pantalla ── */
+  @page {
+    size: A4;
+    margin: 13mm 15mm;
+  }
+  @media print {
+    .cv-actions {
+      display: none;
+    }
+    .cv-page {
+      padding: 0;
+    }
+    .cv {
+      max-width: none;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
+      font-size: 9.25pt;
+      line-height: 1.42;
+    }
+    .cv h1 {
+      font-size: 21pt;
+    }
+    .cv-role {
+      margin-top: 0;
+      font-size: 11pt;
+    }
+    .cv-contact {
+      gap: 0 10pt;
+      margin-top: 4pt;
+      font-size: 8.5pt;
+    }
+    .cv a {
+      text-decoration: none;
+    }
+    .cv section {
+      margin-top: 10pt;
+    }
+    .cv h2 {
+      margin-bottom: 4pt;
+      padding-bottom: 2pt;
+      font-size: 11pt;
+      break-after: avoid;
+    }
+    .cv-item {
+      break-inside: avoid;
+    }
+    .cv-item + .cv-item {
+      margin-top: 6pt;
+    }
+    .cv-line + .cv-line {
+      margin-top: 1.5pt;
+    }
+    .cv-date,
+    .cv-stack {
+      font-size: 8.25pt;
+    }
+    .cv-stack {
+      margin-top: 1pt;
+    }
+    .cv-points {
+      margin-top: 1pt;
+      padding-left: 11pt;
+    }
+    .cv-points li {
+      margin-top: 0.75pt;
+    }
+    .cv-skills > div {
+      grid-template-columns: 88pt minmax(0, 1fr);
+      margin-top: 1.5pt;
+    }
+  }
+</style>

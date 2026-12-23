@@ -1,0 +1,287 @@
+---
+/**
+ * Caso de un proyecto. Hay una página por cada proyecto visible de
+ * src/data/projects.ts: ocultar uno (`hidden`) también quita la suya.
+ */
+import { getImage, Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import Footer from "../../components/Footer.astro";
+import Button from "../../components/ui/Button.astro";
+import Flow from "../../components/ui/Flow.astro";
+import Icon from "../../components/ui/Icon.astro";
+import Stage from "../../components/ui/Stage.astro";
+import { mailto, profile } from "../../data/profile";
+import { projectPath, visibleProjects, type Project } from "../../data/projects";
+import { projectImage, widthsFor } from "../../lib/projectImages";
+import { lowerFirst } from "../../lib/text";
+
+export function getStaticPaths() {
+  return visibleProjects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: visibleProjects[(i + 1) % visibleProjects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+const onPlay = Boolean(project.appId);
+const hasCover = project.shots.length > 0;
+
+// La portada ya enseña la primera captura (o los tres primeros teléfonos).
+const gallery = await Promise.all(
+  project.shots.slice(project.mobile ? 3 : 1).map(async (shot) => {
+    const image = projectImage(shot.src);
+    const large = await getImage({ src: image, width: Math.min(1800, image.width), format: "webp" });
+    return { ...shot, image, large: large.src, portrait: image.height > image.width };
+  }),
+);
+
+// Tarjeta social con la captura del caso; si no tiene una apaisada, la general.
+const cover = !project.mobile && hasCover ? projectImage(project.shots[0].src) : undefined;
+const og =
+  cover &&
+  (await getImage({
+    src: cover,
+    width: 1200,
+    height: 630,
+    fit: "cover",
+    position: "left top",
+    format: "jpg",
+    quality: 82,
+  }));
+const image = og && { src: og.src, width: 1200, height: 630, alt: project.shots[0].alt };
+
+const url = new URL(projectPath(project), profile.site).href;
+const graph = [
+  {
+    "@type": "CreativeWork",
+    "@id": `${url}#case`,
+    name: project.title,
+    description: project.summary,
+    url,
+    ...(og && { image: new URL(og.src, profile.site).href }),
+    inLanguage: "es",
+    keywords: project.stack.join(", "),
+    author: { "@id": `${profile.site}/#person` },
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inicio", item: `${profile.site}/` },
+      { "@type": "ListItem", position: 2, name: "Proyectos", item: `${profile.site}/#projects` },
+      { "@type": "ListItem", position: 3, name: project.name, item: url },
+    ],
+  },
+];
+---
+
+<Layout
+  title={`${project.name}: ${lowerFirst(project.label)} | ${profile.name}`}
+  description={project.summary}
+  image={image}
+  type="article"
+  graph={graph}
+>
+  <main id="main" tabindex="-1">
+    <article class="pt-[calc(var(--header-h)+1.5rem)] sm:pt-[calc(var(--header-h)+2.5rem)]">
+      <header class="shell">
+        <a
+          href="/#projects"
+          class="press -ml-3 inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-callout font-medium text-muted hover:text-fg"
+        >
+          <Icon name="arrow-right" class="size-4 rotate-180" />
+          Todos los proyectos
+        </a>
+
+        <div class="mt-5 grid gap-x-14 gap-y-6 lg:grid-cols-12 lg:items-end">
+          <h1 class="text-title-1 text-fg lg:col-span-7">{project.title}</h1>
+          <div class="lg:col-span-5">
+            <p class="max-w-[52ch] text-base text-muted sm:text-headline sm:font-normal">{project.summary}</p>
+            {
+              (project.deploy || project.github) && (
+                <div class="mt-5 flex flex-wrap items-center gap-2.5">
+                  {project.deploy && (
+                    <Button href={project.deploy} external>
+                      {onPlay && <Icon name="google-play" class="size-4" />}
+                      {onPlay ? "Ver en Google Play" : "Abrir demo"}
+                      {project.deployNote && <span class="font-normal">({project.deployNote})</span>}
+                      {!onPlay && <Icon name="arrow-up-right" class="size-4" />}
+                    </Button>
+                  )}
+                  {project.github && (
+                    <Button href={project.github} variant="secondary" external>
+                      <Icon name="github" class="size-4" />
+                      Ver código
+                    </Button>
+                  )}
+                </div>
+              )
+            }
+          </div>
+        </div>
+      </header>
+
+      <div class="shell mt-9 sm:mt-12">
+        <Stage
+          project={project}
+          priority
+          sizes="(min-width: 72rem) 1150px, 120vw"
+          class={hasCover ? "aspect-[4/3] sm:aspect-[16/8.6]" : "aspect-[16/7] sm:aspect-[16/4.6]"}
+        />
+        {
+          hasCover && project.flow && (
+            <Flow
+              steps={project.flow}
+              label={`Recorrido de ${project.name}`}
+              size="lg"
+              class="mt-8 sm:mt-10"
+            />
+          )
+        }
+      </div>
+
+      <div class="shell mt-14 grid gap-x-14 gap-y-10 sm:mt-20 lg:grid-cols-12">
+        <dl
+          data-reveal
+          class="grid content-start gap-x-8 gap-y-5 border-t pt-6 sm:grid-cols-3 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:col-span-4 lg:grid-cols-1 lg:self-start"
+        >
+          <div>
+            <dt class="text-footnote text-muted">Producto</dt>
+            <dd class="mt-1 text-callout font-medium text-fg">{project.label}</dd>
+          </div>
+          <div>
+            <dt class="text-footnote text-muted">Hecho con</dt>
+            <dd class="mt-1 text-callout font-medium text-fg">{project.stack.join(", ")}</dd>
+          </div>
+          <div>
+            <dt class="text-footnote text-muted">Copilotos de IA</dt>
+            <dd class="mt-1 text-callout font-medium text-fg">{project.copilots.join(", ")}</dd>
+          </div>
+        </dl>
+
+        <div class="grid gap-12 lg:col-span-8">
+          <section data-reveal aria-labelledby="case-problem">
+            <h2 id="case-problem" class="text-title-2 text-fg">El problema</h2>
+            <p class="mt-3 max-w-[60ch] text-lead text-muted">{project.problem}</p>
+          </section>
+
+          <section data-reveal aria-labelledby="case-how">
+            <h2 id="case-how" class="text-title-2 text-fg">Cómo funciona</h2>
+            <ul role="list" class="mt-4 max-w-[68ch] border-t">
+              {project.features.map((feature) => <li class="border-b py-3.5 text-base text-fg/85">{feature}</li>)}
+            </ul>
+          </section>
+
+          <section data-reveal aria-labelledby="case-result">
+            <h2 id="case-result" class="text-title-2 text-fg">El resultado</h2>
+            <p class="mt-3 max-w-[60ch] text-lead text-fg">{project.result}</p>
+          </section>
+        </div>
+      </div>
+
+      {
+        gallery.length > 0 && (
+          <section aria-labelledby="case-shots" class="shell mt-16 sm:mt-24">
+            <h2 id="case-shots" data-reveal class="text-title-2 text-fg">Pantallas</h2>
+            <ul
+              role="list"
+              class:list={[
+                "mt-6 grid gap-x-6 gap-y-9 lg:gap-x-8",
+                project.mobile ? "grid-cols-2 sm:grid-cols-4" : "md:grid-cols-2",
+              ]}
+            >
+              {gallery.map((shot, i) => {
+                // Con un número impar de capturas, la primera ocupa todo el ancho.
+                const full = !project.mobile && i === 0 && gallery.length % 2 === 1;
+                return (
+                  <li data-reveal class={full ? "md:col-span-2" : undefined}>
+                    <figure>
+                      <a
+                        href={shot.large}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class:list={[
+                          "shot press block overflow-hidden rounded-2xl bg-surface-2 shadow-card",
+                          project.mobile ? "aspect-[738/1600]" : full ? "aspect-[16/8.6]" : "aspect-[16/9.4]",
+                          shot.portrait && !project.mobile && "shot--portrait",
+                        ]}
+                        style={`--tint:${project.tint}`}
+                      >
+                        <Image
+                          src={shot.image}
+                          alt={shot.alt}
+                          widths={widthsFor(shot.image, project.mobile ? [240, 360, 540] : [480, 800, 1200, 1800])}
+                          sizes={
+                            project.mobile
+                              ? "(min-width: 40rem) 24vw, 46vw"
+                              : full
+                                ? "(min-width: 72rem) 1072px, 92vw"
+                                : "(min-width: 72rem) 520px, (min-width: 48rem) 45vw, 92vw"
+                          }
+                          loading="lazy"
+                          class={shot.portrait && !project.mobile ? "h-full w-auto object-contain" : "size-full object-cover object-left-top"}
+                        />
+                        <span class="sr-only"> (ver en grande, se abre en una pestaña nueva)</span>
+                      </a>
+                      {/* El pie repite el texto alternativo: a los lectores les basta uno */}
+                      <figcaption class="mt-3 text-footnote text-muted" aria-hidden="true">{shot.alt}</figcaption>
+                    </figure>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )
+      }
+    </article>
+
+    <div class="shell mt-20 pb-16 sm:mt-28 sm:pb-24">
+      <div data-reveal class="grid border-y lg:grid-cols-2">
+        <a href={projectPath(next)} class="next group/next block py-8 sm:py-10 lg:border-r lg:pr-10">
+          <span class="block text-footnote text-muted">Siguiente caso</span>
+          <span class="mt-1.5 flex items-center gap-3 text-title-2 text-fg">
+            {next.name}
+            <Icon
+              name="arrow-right"
+              class="size-5 shrink-0 transition-transform duration-300 group-hover/next:translate-x-1"
+            />
+          </span>
+          <span class="mt-1 block text-callout text-muted">{next.label}</span>
+        </a>
+
+        <div class="border-t py-8 sm:py-10 lg:border-t-0 lg:pl-10">
+          <h2 class="text-title-2 text-fg">¿Buscas a alguien para tu equipo?</h2>
+          <div class="mt-4 flex flex-wrap items-center gap-2.5">
+            <Button href={mailto(`Vi el caso ${project.name}`)}>
+              <Icon name="mail" class="size-4" />
+              Escribirme
+            </Button>
+            <Button href={profile.cv} variant="secondary" external>
+              <Icon name="download" class="size-4" />
+              Descargar CV
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  /* Captura vertical entre apaisadas: centrada sobre el color del producto */
+  .shot--portrait {
+    display: grid;
+    place-items: center;
+    padding-block: 1.25rem;
+    background-color: color-mix(in oklab, rgb(var(--tint)) var(--stage-mix), rgb(var(--surface)));
+  }
+  .shot--portrait :global(img) {
+    min-height: 0;
+    border-radius: 0.75rem;
+  }
+</style>

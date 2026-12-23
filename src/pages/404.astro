@@ -1,0 +1,42 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Footer from "../components/Footer.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/ui/Icon.astro";
+import { projectPath, visibleProjects } from "../data/projects";
+import { profile } from "../data/profile";
+
+const suggested = visibleProjects.filter((p) => p.featured).slice(0, 3);
+---
+
+<Layout
+  title={`Página no encontrada | ${profile.name}`}
+  description="Esta página no existe o cambió de dirección."
+  noindex
+>
+  <main id="main" tabindex="-1" class="shell grid min-h-[78svh] content-center pt-(--header-h) pb-16">
+    <h1 class="text-display text-fg">Esta página no existe</h1>
+    <p class="mt-4 max-w-[48ch] text-lead text-muted">
+      Puede que el enlace esté viejo o tenga un error. Los proyectos siguen en su sitio.
+    </p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <Button href="/#projects" size="lg">
+        Ver proyectos
+        <Icon name="arrow-right" class="size-4" />
+      </Button>
+      <Button href="/" variant="secondary" size="lg">Ir al inicio</Button>
+    </div>
+    <p class="mt-8 text-callout text-muted">
+      O abre un caso:{" "}
+      {
+        suggested.map((project, i) => (
+          <>
+            {i > 0 && ", "}
+            <a href={projectPath(project)} class="link">{project.name}</a>
+          </>
+        ))
+      }
+    </p>
+  </main>
+  <Footer />
+</Layout>

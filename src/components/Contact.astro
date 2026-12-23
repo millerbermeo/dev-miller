@@ -1,79 +1,75 @@
 ---
 import Button from "./ui/Button.astro";
 import Icon from "./ui/Icon.astro";
+import Flow from "./ui/Flow.astro";
+import { mailto, profile, whatsappLink } from "../data/profile";
 
-const email = "devmiller25@gmail.com";
+/** Lo que sigue a un mensaje, para que escribir no dé pereza. */
+const process = ["Mensaje", "Entrevista", "Prueba técnica", "Primer día"];
 ---
 
 <section id="contact" aria-labelledby="contact-title" class="section-y">
   <div class="shell">
-    <div data-reveal class="contact-panel relative isolate overflow-hidden rounded-panel bg-surface px-6 py-14 text-center shadow-card sm:px-12 sm:py-20 lg:py-24">
+    <div data-reveal class="contact-panel relative isolate overflow-hidden rounded-panel bg-surface px-6 py-12 shadow-card sm:px-12 sm:py-16 lg:px-16">
       <!-- Luz de fondo con parallax: sobresale 4rem arriba y abajo para moverse sin dejar bordes -->
       <div
         data-parallax="0.2"
         data-parallax-max="56"
         class="contact-glow pointer-events-none absolute inset-x-0 -inset-y-16 -z-10"
         aria-hidden="true"
-      ></div>
-
-      <p class="eyebrow mb-3">Contacto</p>
-      <h2 id="contact-title" class="mx-auto max-w-2xl text-title-1 text-fg">
-        ¿Tienes un proyecto o propuesta?
-      </h2>
-      <p class="mx-auto mt-4 max-w-xl text-lead text-muted">
-        Disponible para proyectos freelance, posiciones de trabajo y
-        colaboraciones. Respondo en menos de 24 horas.
-      </p>
-
-      <!-- Acción principal: correo (con opción de copiarlo) -->
-      <div class="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-        <Button href={`mailto:${email}`} size="lg" class="min-w-0">
-          <Icon name="mail" class="size-4 shrink-0" />
-          <span class="truncate">{email}</span>
-        </Button>
-        <Button
-          variant="secondary"
-          size="lg"
-          id="copy-email"
-          data-email={email}
-          aria-describedby="copy-status"
-        >
-          <Icon name="copy" class="size-4" />
-          <span data-copy-label>Copiar correo</span>
-        </Button>
-      </div>
-      <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
-
-      <div class="mt-3 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-        <Button
-          href="https://wa.me/573144295049?text=Hola%20Miller%2C%20me%20interesa%20tu%20trabajo"
-          variant="secondary"
-          size="lg"
-          external
-        >
-          <Icon name="whatsapp" class="size-4 text-[#1fa855] dark:text-[#25d366]" />
-          WhatsApp
-        </Button>
-        <Button href="/cvmillerrivera.pdf" variant="secondary" size="lg" external>
-          <Icon name="download" class="size-4" />
-          Descargar CV
-        </Button>
+      >
       </div>
 
-      <ul class="mt-10 flex items-center justify-center gap-1 border-t pt-8" aria-label="Redes profesionales">
-        <li>
-          <Button href="https://github.com/millerbermeo" variant="ghost" size="sm" external class="text-muted hover:text-fg">
-            <Icon name="github" class="size-4" />
-            GitHub
-          </Button>
-        </li>
-        <li>
-          <Button href="https://www.linkedin.com/in/miller-rivera/" variant="ghost" size="sm" external class="text-muted hover:text-fg">
-            <Icon name="linkedin" class="size-4" />
-            LinkedIn
-          </Button>
-        </li>
-      </ul>
+      <div class="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+        <div>
+          <h2 id="contact-title" class="text-title-1 text-fg">¿Buscas a alguien para tu equipo?</h2>
+          <p class="mt-3 max-w-[48ch] text-lead text-muted">
+            Cuéntame el puesto o el proyecto. Respondo en menos de 24 horas.
+          </p>
+
+          <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <Button href={mailto("Vacante o proyecto para Miller Rivera")} size="lg">
+              <Icon name="mail" class="size-4 shrink-0" />
+              Escribirme un correo
+            </Button>
+            <Button
+              href={whatsappLink("Hola Miller, vi tu portafolio y quiero hablar contigo.")}
+              variant="secondary"
+              size="lg"
+              external
+            >
+              <Icon name="whatsapp" class="size-4 text-[#1a8f49] dark:text-[#25d366]" />
+              WhatsApp
+            </Button>
+          </div>
+
+          <p class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-callout text-muted">
+            <a href={mailto("Hola, Miller")} class="link break-all">{profile.email}</a>
+            <Button
+              variant="ghost"
+              size="sm"
+              data-copy={profile.email}
+              data-copy-done="Correo copiado"
+              class="text-muted hover:text-fg"
+            >
+              <Icon name="copy" class="size-4" />
+              <span data-copy-label>Copiar</span><span class="sr-only"> el correo</span>
+            </Button>
+          </p>
+        </div>
+
+        <div>
+          <Flow steps={process} label="Qué pasa después de escribirme" />
+          <ul role="list" class="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t pt-5 text-callout">
+            <li><a href={profile.linkedin} class="link" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (se abre en una pestaña nueva)</span></a></li>
+            <li><a href={profile.github} class="link" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (se abre en una pestaña nueva)</span></a></li>
+            <li><a href={profile.cv} class="link" target="_blank" rel="noopener noreferrer">CV en PDF<span class="sr-only"> (se abre en una pestaña nueva)</span></a></li>
+          </ul>
+          <p class="mt-4 text-footnote text-muted">
+            También tomo proyectos freelance y colaboraciones.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -81,31 +77,7 @@ const email = "devmiller25@gmail.com";
 <style>
   .contact-glow {
     background:
-      radial-gradient(40rem 20rem at 50% 4rem, rgb(var(--accent-fill) / 0.14), transparent 70%),
-      radial-gradient(30rem 16rem at 50% calc(100% - 2rem), rgb(var(--accent) / 0.08), transparent 70%);
+      radial-gradient(38rem 20rem at 12% 4rem, rgb(var(--accent-fill) / 0.16), transparent 70%),
+      radial-gradient(30rem 16rem at 92% calc(100% - 3rem), rgb(var(--accent-fill) / 0.1), transparent 70%);
   }
 </style>
-
-<script>
-  const btn = document.getElementById("copy-email") as HTMLButtonElement | null;
-  const label = btn?.querySelector<HTMLElement>("[data-copy-label]");
-  const status = document.getElementById("copy-status");
-  let timer: number | undefined;
-
-  btn?.addEventListener("click", async () => {
-    const email = btn.dataset.email ?? "";
-    let ok = true;
-    try {
-      await navigator.clipboard.writeText(email);
-    } catch {
-      ok = false;
-    }
-    if (label) label.textContent = ok ? "¡Copiado!" : "No se pudo copiar";
-    if (status) status.textContent = ok ? `Correo ${email} copiado al portapapeles` : "No se pudo copiar el correo";
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      if (label) label.textContent = "Copiar correo";
-      if (status) status.textContent = "";
-    }, 2200);
-  });
-</script>

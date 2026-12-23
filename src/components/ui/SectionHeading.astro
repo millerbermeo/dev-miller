@@ -1,39 +1,20 @@
 ---
 /**
- * Encabezado de sección: eyebrow + título (h2) + descripción opcional.
+ * Encabezado de sección: título (h2) y descripción opcional.
  * El `id` del h2 permite a la <section> usar aria-labelledby.
  */
 interface Props {
   id: string;
-  eyebrow: string;
   title: string;
   description?: string;
-  align?: "start" | "center";
   class?: string;
 }
 
-const { id, eyebrow, title, description, align = "start", class: className } = Astro.props;
-const centered = align === "center";
+const { id, title, description, class: className } = Astro.props;
 ---
 
-<header
-  data-reveal
-  class:list={[
-    "mb-10 max-w-3xl sm:mb-14",
-    centered && "mx-auto text-center",
-    className,
-  ]}
->
-  <p class="eyebrow mb-3">{eyebrow}</p>
-  <h2 id={id} class="text-title-1 text-fg">
-    <Fragment set:html={title} />
-  </h2>
-  {
-    description && (
-      <p class:list={["mt-4 max-w-2xl text-lead text-muted", centered && "mx-auto"]}>
-        {description}
-      </p>
-    )
-  }
+<header data-reveal class:list={["mb-9 max-w-3xl sm:mb-12", className]}>
+  <h2 id={id} class="text-title-1 text-fg">{title}</h2>
+  {description && <p class="mt-3 max-w-[58ch] text-lead text-muted">{description}</p>}
   <slot />
 </header>

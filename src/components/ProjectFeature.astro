@@ -1,0 +1,82 @@
+---
+/**
+ * Proyecto destacado en la portada: escenario con su captura, qué hace, el
+ * recorrido que resuelve, el resultado y los enlaces.
+ *  · `wide` → captura y texto lado a lado (en escritorio); `flip` los invierte.
+ *  · `half` → captura arriba, para ir en pareja.
+ */
+import Button from "./ui/Button.astro";
+import Icon from "./ui/Icon.astro";
+import Flow from "./ui/Flow.astro";
+import Stage from "./ui/Stage.astro";
+import { projectPath, type Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+  layout?: "wide" | "half";
+  flip?: boolean;
+}
+
+const { project, layout = "half", flip = false } = Astro.props;
+const wide = layout === "wide";
+const path = projectPath(project);
+const onPlay = Boolean(project.appId);
+---
+
+<article
+  class:list={[
+    "grid content-start gap-6",
+    wide && "items-center lg:grid-cols-12 lg:gap-14",
+  ]}
+>
+  <!-- Atajo para el puntero: el enlace accesible es el del título -->
+  <a
+    href={path}
+    tabindex="-1"
+    aria-hidden="true"
+    data-reveal
+    class:list={["block", wide && "lg:col-span-7", wide && flip && "lg:order-2"]}
+  >
+    <Stage
+      project={project}
+      decorative
+      sizes={wide
+        ? "(min-width: 72rem) 860px, (min-width: 64rem) 78vw, 140vw"
+        : "(min-width: 72rem) 720px, (min-width: 48rem) 66vw, 140vw"}
+      class={wide ? "aspect-[4/3] sm:aspect-[16/10.5]" : "aspect-[4/3] sm:aspect-[16/11]"}
+    />
+  </a>
+
+  <div data-reveal style="--reveal-i:1" class:list={["min-w-0", wide && "lg:col-span-5"]}>
+    <h3 class="text-title-2 text-fg">
+      <a href={path} class="rounded-sm transition-colors hover:text-accent">{project.name}</a>
+    </h3>
+    <p class="mt-1 text-callout text-muted">{project.label}</p>
+    <p class="mt-3 max-w-[56ch] text-base text-fg/85">{project.summary}</p>
+
+    {project.flow && (
+      <Flow steps={project.flow} label={`Recorrido de ${project.name}`} class="mt-6 max-w-lg" />
+    )}
+
+    <p class="mt-6 max-w-[56ch] text-callout text-muted">
+      <strong class="font-semibold text-fg">Resultado.</strong>{" "}{project.result}
+    </p>
+    <p class="mt-3 text-footnote text-muted">
+      <span class="sr-only">Tecnologías: </span>{project.stack.slice(0, 5).join(", ")}
+    </p>
+
+    <div class="mt-5 flex flex-wrap items-center gap-2">
+      <Button href={path} variant="secondary" size="sm">
+        Ver el caso<span class="sr-only"> de {project.name}</span>
+      </Button>
+      {project.deploy && (
+        <Button href={project.deploy} variant="ghost" size="sm" external class="text-muted hover:text-fg">
+          {onPlay && <Icon name="google-play" class="size-3.5" />}
+          {onPlay ? "Google Play" : "Abrir demo"}
+          {project.deployNote && <span class="font-normal">({project.deployNote})</span>}
+          {!onPlay && <Icon name="arrow-up-right" class="size-3.5" />}
+        </Button>
+      )}
+    </div>
+  </div>
+</article>

@@ -1,6 +1,9 @@
 ---
+import { getImage } from "astro:assets";
 import Header from "../components/Header.astro";
 import CursorGlow from "../components/CursorGlow.astro";
+import miller from "../assets/miller.jpeg";
+import { education, profile, stack } from "../data/profile";
 import "../styles/global.css";
 import "@fontsource-variable/onest";
 // URL final (con hash) de la fuente latina para precargarla y evitar FOUT/CLS.
@@ -9,21 +12,33 @@ import onestWoff2 from "@fontsource-variable/onest/files/onest-latin-wght-normal
 interface Props {
   title?: string;
   description?: string;
-  /** Ruta absoluta (desde /public) de la imagen social 1200×630. */
-  image?: string;
-  imageAlt?: string;
+  /** Imagen social. Sin ella se usa la general (/og-image.png). */
+  image?: { src: string; width: number; height: number; alt: string };
+  type?: "website" | "profile" | "article";
+  /** Datos estructurados propios de la página: se suman a Person y WebSite. */
+  graph?: Record<string, unknown>[];
+  /** Fuera de los buscadores (página 404). */
+  noindex?: boolean;
 }
 
 const {
-  title = "Miller Rivera — Desarrollador Fullstack & IA",
-  description = "Desarrollador Fullstack con 4 años de experiencia (3 en producción): sistemas POS, plataformas SaaS, apps móviles con React Native, chatbots con IA y automatizaciones de negocio.",
-  image = "/og-image.png",
-  imageAlt = "Miller Rivera — Desarrollador Fullstack & IA",
+  title = `${profile.name} | Desarrollador fullstack e IA en Colombia`,
+  description = profile.description,
+  image = {
+    src: "/og-image.png",
+    width: 1200,
+    height: 630,
+    alt: `${profile.name}, desarrollador fullstack: software con el que los negocios venden, cobran y entregan`,
+  },
+  type = "website",
+  graph = [],
+  noindex = false,
 } = Astro.props;
 
-const site = Astro.site ?? new URL("https://millerbermeo.com");
+const site = Astro.site ?? new URL(profile.site);
 const canonical = new URL(Astro.url.pathname, site).href;
-const ogImage = new URL(image, site).href;
+const ogImage = new URL(image.src, site).href;
+const portrait = await getImage({ src: miller, width: 720, format: "jpg" });
 
 // Datos estructurados: Person + WebSite enlazados por @id.
 const jsonLd = {
@@ -32,30 +47,29 @@ const jsonLd = {
     {
       "@type": "Person",
       "@id": `${site.origin}/#person`,
-      name: "Miller Rivera",
-      jobTitle: "Desarrollador Fullstack & IA",
+      name: profile.name,
+      jobTitle: profile.role,
+      description: profile.description,
       url: site.origin,
-      email: "mailto:devmiller25@gmail.com",
-      image: new URL("/apple-touch-icon.png", site).href,
-      knowsAbout: [
-        "TypeScript", "JavaScript", "SQL", "Node.js", "NestJS", "Python",
-        "FastAPI", "React", "Next.js", "Bootstrap", "shadcn/ui", "HeroUI", "DaisyUI", "React Native", "Expo", "PostgreSQL",
-        "MySQL", "Docker", "Linux", "Ubuntu Server", "AWS",
-        "OpenAI API", "Claude API", "Agentes de IA", "Subagentes", "Skills", "MCP",
-      ],
-      sameAs: [
-        "https://github.com/millerbermeo",
-        "https://www.linkedin.com/in/miller-rivera/",
-      ],
+      email: `mailto:${profile.email}`,
+      image: new URL(portrait.src, site).href,
+      address: { "@type": "PostalAddress", addressCountry: "CO" },
+      knowsLanguage: "es",
+      knowsAbout: stack.flatMap((group) => group.items),
+      alumniOf: education
+        .filter((study) => !study.current && study.place === "SENA")
+        .map((study) => ({ "@type": "EducationalOrganization", name: study.place })),
+      sameAs: [profile.github, profile.linkedin],
     },
     {
       "@type": "WebSite",
       "@id": `${site.origin}/#website`,
       url: site.origin,
-      name: "Miller Rivera — Portafolio",
+      name: `Portafolio de ${profile.name}`,
       inLanguage: "es",
       publisher: { "@id": `${site.origin}/#person` },
     },
+    ...graph,
   ],
 };
 ---
@@ -67,28 +81,28 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="author" content="Miller Rivera" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href={canonical} />
+    <meta name="author" content={profile.name} />
+    <meta name="robots" content={noindex ? "noindex" : "index, follow, max-image-preview:large"} />
+    {!noindex && <link rel="canonical" href={canonical} />}
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:locale" content="es_CO" />
-    <meta property="og:site_name" content="Miller Rivera" />
+    <meta property="og:site_name" content={profile.name} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:width" content={String(image.width)} />
+    <meta property="og:image:height" content={String(image.height)} />
+    <meta property="og:image:alt" content={image.alt} />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content={imageAlt} />
+    <meta name="twitter:image:alt" content={image.alt} />
 
     <!-- Color del navegador: coincide con --bg de cada tema (lo actualiza el toggle) -->
     <meta name="theme-color" content="#0a0a0c" data-theme-color />
@@ -122,7 +136,7 @@ const jsonLd = {
     </script>
   </head>
   <body>
-    <a href="#main" class="skip-link">Saltar al contenido</a>
+    <a href="#main" class="skip-link print:hidden">Saltar al contenido</a>
 
     <!-- Halo de luz muy sutil que sigue al puntero (decorativo, solo puntero fino) -->
     <CursorGlow />
@@ -130,9 +144,13 @@ const jsonLd = {
     <Header />
     <slot />
 
+    <!-- Avisos para lectores de pantalla (botones de copiar) -->
+    <p id="live" class="sr-only" role="status"></p>
+
     <script>
       import "../scripts/animations";
       import "../scripts/parallax";
+      import "../scripts/copy";
     </script>
   </body>
 </html>
