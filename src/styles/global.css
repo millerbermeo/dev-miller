@@ -372,6 +372,22 @@
     }
   }
 
+  /* ═══ Parallax ═══
+     El script (src/scripts/parallax.ts) solo publica `--parallax-y`; aquí se
+     aplica con `transform`, que se compone con `translate` (revelado) y
+     `scale` (hover) sin pisarlos. Sin JS o con movimiento reducido vale 0. */
+  .js [data-parallax] {
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-parallax] {
+      transform: none;
+      will-change: auto;
+    }
+  }
+
   /* Enlace de salto (visible solo con foco de teclado) */
   .skip-link {
     position: fixed;

@@ -54,6 +54,13 @@ const shots: (ResponsiveImage & { thumb: string })[] = await Promise.all(
 const main = shots[0];
 // Capturas verticales (apps móviles): se muestran completas sobre fondo tintado, sin recortar.
 const portrait = !!main && main.height > main.width;
+// Parallax de la captura: en las "flotantes" (ventana/teléfono sobre fondo
+// tintado) la captura sube un poco más rápido que la tarjeta; en las recortadas
+// la foto se desliza dentro de su marco (ligeramente ampliada para no ver bordes).
+const floating = portrait || wide;
+const parallax = floating
+  ? { "data-parallax": "-0.05", "data-parallax-max": "18" }
+  : { "data-parallax": "0.08", "data-parallax-max": "12" };
 const sizes = wide
   ? "(min-width: 1024px) 36rem, 100vw"
   : "(min-width: 1024px) 34rem, (min-width: 640px) 90vw, 100vw";
@@ -83,6 +90,7 @@ const sizes = wide
         main ? (
           <img
             data-main-image
+            {...parallax}
             src={main.src}
             srcset={main.srcset}
             sizes={sizes}
@@ -91,7 +99,7 @@ const sizes = wide
             alt={`Captura de ${shortTitle}`}
             loading={eager ? "eager" : "lazy"}
             decoding="async"
-            class:list={["main-image size-full", portrait ? "object-contain" : "object-cover object-top"]}
+            class:list={["main-image size-full", portrait ? "object-contain" : "object-cover object-top", !floating && "cover-shot"]}
           />
         ) : isPlayStore ? (
           /* App móvil sin capturas: maqueta de teléfono abstracta */
@@ -238,6 +246,15 @@ const sizes = wide
       scale: 1.02;
     }
   }
+  /* Margen para el parallax interno: la foto recortada es algo mayor que su marco */
+  .cover-shot {
+    scale: 1.1;
+  }
+  @media (hover: hover) {
+    .group\/card:hover .cover-shot {
+      scale: 1.12;
+    }
+  }
   /* Tarjeta ancha con captura real: las capturas son ~2:1, así que en lugar de
      recortarlas a un formato vertical se muestran completas, como una ventana
      flotando sobre el fondo tintado del proyecto. */
@@ -290,7 +307,8 @@ const sizes = wide
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .group\/card:hover .main-image {
+    .group\/card:hover .main-image,
+    .cover-shot {
       scale: none;
     }
   }

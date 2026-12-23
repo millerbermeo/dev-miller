@@ -3,23 +3,50 @@ import { Image } from "astro:assets";
 import Button from "./ui/Button.astro";
 import Icon from "./ui/Icon.astro";
 import miller from "../assets/miller.jpeg";
+import NodeIcon from "./icons/NodeIcon.astro";
+import ReactIcon from "./icons/ReactIcon.astro";
+import PythonIcon from "./icons/PythonIcon.astro";
+import DockerIcon from "./icons/DockerIcon.astro";
 
 const socials = [
   { label: "GitHub", href: "https://github.com/millerbermeo", icon: "github" as const },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/miller-rivera/", icon: "linkedin" as const },
+];
+
+// Insignia flotante del retrato: stack con el que trabajo a diario.
+const coreStack = [
+  { name: "Node.js", Icon: NodeIcon },
+  { name: "React", Icon: ReactIcon },
+  { name: "Python", Icon: PythonIcon },
+  { name: "Docker", Icon: DockerIcon },
 ];
 ---
 
 <section
   id="home"
   aria-labelledby="hero-title"
+  data-parallax-exit
   class="relative isolate overflow-hidden pt-[calc(var(--header-h)+3rem)] pb-16 sm:pt-[calc(var(--header-h)+5rem)] sm:pb-24 lg:min-h-[min(100svh,58rem)] lg:pb-28"
 >
-  <!-- Luz ambiental estática (sin animación a pantalla completa) -->
-  <div class="hero-glow pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem]" aria-hidden="true"></div>
+  <!--
+    Capas de profundidad (parallax). Velocidad > 0 = más lejos (más lenta).
+    Fondo: luz ambiental (0.45) → retícula de puntos (0.25) → contenido.
+  -->
+  <div
+    data-parallax="0.45"
+    data-parallax-max="220"
+    class="hero-glow pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[48rem]"
+    aria-hidden="true"
+  ></div>
+  <div
+    data-parallax="0.25"
+    data-parallax-max="160"
+    class="hero-grid pointer-events-none absolute inset-x-0 -top-40 -z-10 h-[calc(100%+20rem)]"
+    aria-hidden="true"
+  ></div>
 
   <div class="shell grid items-center gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-16">
-    <div>
+    <div class="hero-copy" data-parallax="0.16" data-parallax-max="140">
       <!-- Avatar compacto en móvil/tablet -->
       <div data-reveal class="mb-6 lg:hidden">
         <Image
@@ -91,8 +118,12 @@ const socials = [
     </div>
 
     <!-- Retrato grande en escritorio -->
-    <div data-reveal style="--reveal-i:3" class="hidden lg:block">
-      <figure class="portrait relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-panel bg-surface-2 shadow-card">
+    <div data-reveal style="--reveal-i:3" class="relative hidden lg:block">
+      <!-- Capa frontal: el retrato sube algo más rápido que la página -->
+      <figure
+        data-parallax="-0.07"
+        data-parallax-max="48"
+        class="portrait relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-panel bg-surface-2 shadow-card">
         <Image
           src={miller}
           alt="Retrato de Miller Rivera"
@@ -100,7 +131,9 @@ const socials = [
           sizes="(min-width: 1024px) 24rem, 0px"
           loading="eager"
           fetchpriority="high"
-          class="size-full object-cover"
+          data-parallax="0.1"
+          data-parallax-max="30"
+          class="portrait-img size-full object-cover"
         />
         <figcaption class="material absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
           <span>
@@ -110,6 +143,28 @@ const socials = [
           <span class="text-caption font-medium text-muted">Colombia</span>
         </figcaption>
       </figure>
+
+      <!-- Insignia flotante: la capa más cercana (parallax más rápido), da profundidad -->
+      <div
+        data-parallax="-0.16"
+        data-parallax-max="90"
+        class="hero-badge material absolute -left-12 top-12 rounded-2xl px-4 py-3 shadow-float"
+      >
+        <p class="text-caption font-medium text-muted">Stack principal</p>
+        <ul class="mt-2 flex items-center gap-2" aria-label="Stack principal">
+          {
+            coreStack.map(({ name, Icon: Logo }) => (
+              <li
+                class="flex size-9 items-center justify-center rounded-xl bg-fg/[.06] p-2 [&_svg]:size-full"
+                title={name}
+              >
+                <Logo />
+                <span class="sr-only">{name}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -123,5 +178,34 @@ const socials = [
   }
   :global(html:not(.dark)) .hero-glow {
     opacity: 0.7;
+  }
+
+  /* Retícula de puntos: da referencia espacial al parallax sin competir con el texto */
+  .hero-grid {
+    background-image: radial-gradient(rgb(var(--fg) / 0.13) 1px, transparent 1.5px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(70% 55% at 60% 35%, #000 10%, transparent 75%);
+  }
+  :global(html:not(.dark)) .hero-grid {
+    opacity: 0.6;
+  }
+
+  /* Al salir el hero, el texto se hunde (parallax) y se desvanece */
+  .hero-copy {
+    opacity: calc(1 - var(--exit, 0) * 1.25);
+  }
+
+  /* La foto es algo mayor que su marco para poder moverse dentro sin bordes */
+  .portrait-img {
+    scale: 1.12;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-copy {
+      opacity: 1;
+    }
+    .portrait-img {
+      scale: none;
+    }
   }
 </style>

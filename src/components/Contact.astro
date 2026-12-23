@@ -8,7 +8,13 @@ const email = "devmiller25@gmail.com";
 <section id="contact" aria-labelledby="contact-title" class="section-y">
   <div class="shell">
     <div data-reveal class="contact-panel relative isolate overflow-hidden rounded-panel bg-surface px-6 py-14 text-center shadow-card sm:px-12 sm:py-20 lg:py-24">
-      <div class="contact-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+      <!-- Luz de fondo con parallax: sobresale 4rem arriba y abajo para moverse sin dejar bordes -->
+      <div
+        data-parallax="0.2"
+        data-parallax-max="56"
+        class="contact-glow pointer-events-none absolute inset-x-0 -inset-y-16 -z-10"
+        aria-hidden="true"
+      ></div>
 
       <p class="eyebrow mb-3">Contacto</p>
       <h2 id="contact-title" class="mx-auto max-w-2xl text-title-1 text-fg">
@@ -75,8 +81,8 @@ const email = "devmiller25@gmail.com";
 <style>
   .contact-glow {
     background:
-      radial-gradient(40rem 20rem at 50% 0%, rgb(var(--accent-fill) / 0.14), transparent 70%),
-      radial-gradient(30rem 16rem at 50% 110%, rgb(var(--accent) / 0.08), transparent 70%);
+      radial-gradient(40rem 20rem at 50% 4rem, rgb(var(--accent-fill) / 0.14), transparent 70%),
+      radial-gradient(30rem 16rem at 50% calc(100% - 2rem), rgb(var(--accent) / 0.08), transparent 70%);
   }
 </style>
 
