@@ -1,54 +1,57 @@
-# Astro Starter Kit: Basics
+# Portafolio de Miller Rivera
+
+Sitio personal en [millerbermeo.com](https://millerbermeo.com): proyectos con su caso, experiencia, stack y CV descargable.
+
+Astro 7, Tailwind CSS 4 y TypeScript. Es estático y casi todo HTML: el JavaScript se limita al tema, el menú, las pestañas de la portada, el parallax y los botones de copiar.
+
+## Comandos
+
+Necesita Node 24 y [pnpm](https://pnpm.io).
+
+| Comando | Qué hace |
+| :-- | :-- |
+| `pnpm install` | Instala las dependencias |
+| `pnpm dev` | Servidor local en `http://localhost:4324` |
+| `pnpm build` | Revisa los tipos (`astro check`) y compila en `dist/` |
+| `pnpm preview` | Sirve lo compilado |
+
+## Dónde se cambia cada cosa
+
+| Qué | Archivo |
+| :-- | :-- |
+| Nombre, contacto, ficha para reclutadores, experiencia, formación, stack | `src/data/profile.ts` |
+| Proyectos | `src/data/projects.ts` |
+| Capturas | `src/assets/projects/` |
+| Colores, tipografía y utilidades | `src/styles/global.css` |
+
+La portada, las páginas de caso, `/cv/` y los datos estructurados leen de esos dos archivos de datos: se cambia una vez y cambia en todo el sitio.
+
+### Proyectos
+
+Cada proyecto de `projects.ts` genera su página en `/proyectos/<slug>/`.
+
+- `featured: true` lo muestra con captura en la portada. El resto va en «Más proyectos».
+- `hidden: true` lo quita de la portada, del CV, del mapa del sitio y borra su página.
+- `flow` son los pasos del recorrido que se dibuja en la portada y en el caso.
+- La primera captura de `shots` es la portada del caso y su imagen al compartirlo.
+
+Antes de añadir una captura, comprueba que no muestre datos de clientes: nombres, teléfonos, documentos ni cifras.
+
+## CV en PDF
+
+`public/cv-miller-rivera.pdf` sale de la página `/cv/`. Al cambiar los datos hay que volver a generarlo, con `pnpm dev` en marcha:
 
 ```sh
-npm create astro@latest -- --template basics
+google-chrome --headless --no-pdf-header-footer \
+  --print-to-pdf=public/cv-miller-rivera.pdf http://localhost:4324/cv/
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/basics)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/basics/devcontainer.json)
+También sirve imprimir `/cv/` desde el navegador: «Guardar como PDF», A4 y sin encabezados ni pies.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Imagen al compartir
 
-![just-the-basics](https://github.com/withastro/astro/assets/2244813/a0a5533c-a856-4198-8470-2d67b1d7c554)
+`public/og-image.png` (1200 × 630) es la de la portada y el CV. Los casos usan su primera captura; los de app móvil y los que no tienen capturas usan la general.
 
-## 🚀 Project Structure
+## Despliegue
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── components/
-│   │   └── Card.astro
-│   ├── layouts/
-│   │   └── Layout.astro
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Vercel publica la rama `main`. `vercel.json` fija los comandos de instalación y compilación, y redirige la dirección del CV antiguo.
